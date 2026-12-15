@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-BN98 Pro 管理後台 · 儀表板（石墨玻璃 v1）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1110; --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --text-1:#ECEFEC; --text-2:#A9B0AB; --text-3:#6E7671;
+  --accent:#D6F27A; --accent-ink:#151A0A; --accent-2:#7FD8C4;
+  --ok:#3CC97F; --warn:#F2B84B; --bad:#F05A5A;
+  --r-sm:4px; --r-md:6px; --r-lg:8px;
+  --fs-num:26px; --fs-title:14px; --fs-body:13px; --fs-aux:11px;
+  --font:"Manrope","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font); font-size:var(--fs-body); color:var(--text-2);
+  background:
+    radial-gradient(900px 500px at 18% -10%, rgba(127,216,196,.10), transparent 60%),
+    radial-gradient(700px 400px at 95% 0%, rgba(214,242,122,.05), transparent 60%),
+    var(--bg);
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{color:var(--text-1);font-variant-numeric:tabular-nums}
+.unit{font-size:var(--fs-aux);color:var(--text-3);font-weight:500;margin-left:3px}
+.aux{font-size:var(--fs-aux);color:var(--text-3)}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:224px 1fr;height:100vh}
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;background:rgba(0,0,0,.18)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px}
+.brand-mark{width:26px;height:26px;border-radius:var(--r-md);background:var(--panel-2);border:1px solid var(--line-2);display:grid;place-items:center;color:var(--accent)}
+.brand b{color:var(--text-1);font-weight:600;font-size:14px;letter-spacing:.2px}
+.brand small{display:block;font-size:var(--fs-aux);color:var(--text-3)}
+.nav-group{margin-top:10px}
+.nav-label{font-size:var(--fs-aux);color:var(--text-3);padding:6px 10px;letter-spacing:.4px}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:var(--r-md);color:var(--text-2);text-decoration:none;font-weight:500;position:relative}
+.nav a:hover{background:var(--panel-2);color:var(--text-1)}
+.nav a.on{background:var(--panel-2);color:var(--text-1)}
+.nav a.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent)}
+.nav a .badge{margin-left:auto;font-size:var(--fs-aux);color:var(--text-3)}
+.nav a .badge.warn{color:var(--warn)}
+.danger{margin-top:auto;border:1px solid rgba(240,90,90,.35);border-radius:var(--r-lg);padding:10px;background:rgba(240,90,90,.05)}
+.danger-h{display:flex;align-items:center;gap:6px;color:var(--bad);font-size:var(--fs-aux);font-weight:600;letter-spacing:.4px;margin-bottom:8px}
+.danger p{font-size:var(--fs-aux);color:var(--text-3);margin-bottom:8px;line-height:1.5}
+.btn-danger{display:flex;align-items:center;gap:8px;width:100%;height:30px;padding:0 10px;border-radius:var(--r-md);border:1px solid rgba(240,90,90,.45);color:#F7B4B4;font-weight:600;font-size:12px}
+.btn-danger+.btn-danger{margin-top:6px}
+.btn-danger:hover{background:rgba(240,90,90,.12);color:#fff}
+
+/* ---------- Top status bar ---------- */
+.main{display:flex;flex-direction:column;min-width:0;overflow:auto}
+.top{display:flex;align-items:center;gap:0;height:52px;border-bottom:1px solid var(--line);padding:0 20px;flex:none}
+.sb{display:flex;align-items:center;gap:8px;padding:0 16px;height:28px;border-left:1px solid var(--line)}
+.sb:first-child{padding-left:0;border-left:0}
+.sb .k{font-size:var(--fs-aux);color:var(--text-3)}
+.sb .v{color:var(--text-1);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:var(--r-sm);font-size:12px;font-weight:600}
+.pill.ok{color:var(--ok);background:rgba(60,201,127,.12)}
+.pill.warn{color:var(--warn);background:rgba(242,184,75,.12)}
+.pill.bad{color:var(--bad);background:rgba(240,90,90,.12)}
+.pill.off{color:var(--text-3);background:var(--panel-2)}
+.pill svg.i{width:13px;height:13px;stroke-width:2.2}
+.top .spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;width:220px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md);color:var(--text-3);background:var(--panel)}
+.search kbd{margin-left:auto;font-family:inherit;font-size:10px;border:1px solid var(--line-2);border-radius:3px;padding:0 4px}
+.icon-btn{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-md);border:1px solid var(--line);margin-left:8px;color:var(--text-2)}
+.icon-btn:hover{background:var(--panel-2);color:var(--text-1)}
+
+/* ---------- Content ---------- */
+.content{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.page-h{display:flex;align-items:baseline;gap:12px}
+.page-h h1{font-size:18px;font-weight:600;color:var(--text-1)}
+.page-h .aux{display:flex;align-items:center;gap:6px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(60,201,127,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(60,201,127,.05)}}
+.page-h .right{margin-left:auto;display:flex;gap:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.seg button{height:26px;padding:0 10px;font-size:12px;color:var(--text-3);font-weight:500}
+.seg button.on{background:var(--panel-2);color:var(--text-1)}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;min-width:0;backdrop-filter:blur(8px)}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card-h h2{font-size:var(--fs-title);font-weight:600;color:var(--text-1)}
+.card-h .more{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:2px}
+.card-h .more:hover{color:var(--accent)}
+
+/* KPI */
+.kpi{grid-column:span 2;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.kpi .lbl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);font-weight:500}
+.kpi .lbl svg.i{width:14px;height:14px;color:var(--text-3)}
+.kpi .val{font-size:var(--fs-num);font-weight:300;color:var(--text-1);line-height:1.1;letter-spacing:-.5px}
+.kpi .val .unit{font-size:12px;letter-spacing:0}
+.kpi .sub{display:flex;justify-content:space-between;font-size:var(--fs-aux);color:var(--text-3)}
+.meter{height:4px;border-radius:2px;background:var(--panel-2);overflow:hidden;margin-top:2px}
+.meter i{display:block;height:100%;background:var(--text-2);border-radius:2px;transition:width .6s}
+.spark{height:22px;width:100%}
+
+/* Traffic chart */
+.traffic{grid-column:span 8}
+.legend{display:flex;gap:14px;margin-left:12px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:2px;border-radius:1px}
+.chart-wrap{position:relative;height:160px}
+#chart{width:100%;height:100%;display:block}
+.chart-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.chart-stats div{display:flex;flex-direction:column;gap:2px}
+.chart-stats .num{font-size:15px;font-weight:500}
+
+/* WAN */
+.wan{grid-column:span 4;display:flex;flex-direction:column}
+.kv{display:grid;grid-template-columns:auto 1fr;row-gap:0}
+.kv dt,.kv dd{height:29px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.kv dt{color:var(--text-3);font-size:12px;padding-right:12px}
+.kv dd{justify-content:flex-end;color:var(--text-1);font-weight:500}
+.kv dd:last-of-type,.kv dt:last-of-type{border-bottom:0}
+.wan-foot{margin-top:auto;display:flex;gap:6px;padding-top:10px}
+.btn{height:28px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--line-2);font-size:12px;font-weight:600;color:var(--text-1);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--panel-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.05)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse}
+th{font-size:var(--fs-aux);font-weight:500;color:var(--text-3);text-align:left;height:26px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{height:32px;border-bottom:1px solid var(--line);color:var(--text-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td .name{color:var(--text-1);font-weight:500}
+.band-tag{display:inline-block;min-width:44px;font-size:var(--fs-aux);font-weight:600;color:var(--text-1);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:1px 5px;text-align:center}
+.conn{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.conn svg.i{width:13px;height:13px;color:var(--text-3)}
+.wifi{grid-column:span 5}
+.clients{grid-column:span 4}
+.side-col{grid-column:span 3;display:flex;flex-direction:column;gap:12px}
+.toggle{width:30px;height:18px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line-2);position:relative;flex:none}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--text-3);transition:.2s}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle.on::after{left:14px;background:var(--accent-ink)}
+.guest{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.guest .t{flex:1}
+.guest .t b{display:block;color:var(--text-1);font-weight:500}
+
+/* Ports */
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.port{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 4px;text-align:center;background:rgba(0,0,0,.15)}
+.port .p-name{font-size:10px;color:var(--text-3);white-space:nowrap}
+.port .p-speed{font-size:12px;font-weight:600;color:var(--text-1);margin-top:2px;display:flex;align-items:center;justify-content:center;gap:3px}
+.port .p-speed svg.i{width:11px;height:11px;stroke-width:2.4}
+.port.up .p-speed{color:var(--ok)}
+.port.down .p-speed{color:var(--text-3);font-weight:500}
+.port.uplink{border-color:rgba(214,242,122,.4)}
+.mesh-row{display:flex;align-items:center;gap:10px;height:40px;border-bottom:1px solid var(--line)}
+.mesh-row:last-child{border-bottom:0}
+.mesh-row .t{flex:1;min-width:0}
+.mesh-row .t b{display:block;color:var(--text-1);font-weight:500;font-size:13px}
+
+/* Dialog */
+dialog{margin:auto;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#151918;color:var(--text-2);width:420px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0;color:var(--text-1);font-size:15px;font-weight:600}
+.dlg-h .ico{width:30px;height:30px;border-radius:var(--r-md);display:grid;place-items:center;background:rgba(240,90,90,.12);color:var(--bad)}
+.dlg-b{padding:12px 18px 16px;line-height:1.6}
+.dlg-b ul{margin:8px 0 0 18px}
+.dlg-b label{display:block;margin-top:12px;font-size:12px;color:var(--text-2)}
+.dlg-b input{width:100%;margin-top:6px;height:32px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:var(--text-1);padding:0 10px;font:inherit;letter-spacing:1px}
+.dlg-b input:focus{outline:none;border-color:var(--accent)}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#1B0707}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1C211F;border:1px solid var(--line-2);color:var(--text-1);padding:10px 14px;border-radius:var(--r-md);font-size:13px;display:flex;gap:8px;align-items:center;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="1"/><path d="M6 18h6M9 14v4"/><rect x="17" y="8" width="5" height="11" rx="1"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-mesh" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-lan" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a3.5 3.5 0 0 1 7 0"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-mem" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2M5 17v3M19 17v3"/></symbol>
+    <symbol id="i-ping" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="10" rx="1"/><path d="M9 13v4h6v-4M12 17v4"/></symbol>
+    <symbol id="i-router" viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="7" rx="1"/><path d="M6 13V5M18 13V5M6 16.5h.01M10 16.5h.01"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11" rx="1"/><path d="M2 19h20"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M8 21h8"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></symbol>
+    <symbol id="i-nas" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M8 6h8M8 10h8M9 17h.01M12 17h.01"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark"><svg class="i"><use href="#i-router"/></svg></div>
+      <div><b>GT-BN98 Pro</b><small>管理後台</small></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-label">常用</div>
+        <a href="#" class="on"><svg class="i"><use href="#i-dash"/></svg>儀表板</a>
+        <a href="#"><svg class="i"><use href="#i-devices"/></svg>裝置管理<span class="badge" id="navClients">23</span></a>
+        <a href="#"><svg class="i"><use href="#i-wifi"/></svg>Wi-Fi<span class="badge warn" title="2.4 GHz 干擾偏高">! 1</span></a>
+        <a href="#"><svg class="i"><use href="#i-mesh"/></svg>AiMesh<span class="badge">2</span></a>
+        <a href="#"><svg class="i"><use href="#i-chart"/></svg>流量分析</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">設定</div>
+        <a href="#"><svg class="i"><use href="#i-globe"/></svg>網際網路</a>
+        <a href="#"><svg class="i"><use href="#i-lan"/></svg>區域網路</a>
+        <a href="#"><svg class="i"><use href="#i-shield"/></svg>安全性與 VPN</a>
+        <a href="#"><svg class="i"><use href="#i-family"/></svg>家長控制</a>
+        <a href="#"><svg class="i"><use href="#i-gauge"/></svg>QoS 與遊戲加速</a>
+        <a href="#"><svg class="i"><use href="#i-cog"/></svg>系統<span class="badge warn">更新</span></a>
+      </div>
+    </nav>
+
+    <section class="danger" aria-label="危險操作">
+      <div class="danger-h"><svg class="i" style="width:13px;height:13px"><use href="#i-alert"/></svg>系統維護 · 危險操作</div>
+      <p>會中斷所有連線，請確認沒有人正在使用。</p>
+      <button class="btn-danger" data-open="dlgReboot"><svg class="i"><use href="#i-power"/></svg>重新啟動路由器</button>
+      <button class="btn-danger" data-open="dlgReset"><svg class="i"><use href="#i-reset"/></svg>回復原廠設定</button>
+    </section>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <div class="main">
+    <header class="top">
+      <div class="sb">
+        <span class="k">網際網路</span>
+        <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>已連線</span>
+      </div>
+      <div class="sb"><span class="k">WAN IP</span><span class="v num">203.0.113.42</span></div>
+      <div class="sb"><span class="k">運行時間</span><span class="v num" id="uptime">12 天 04:21:37</span></div>
+      <div class="sb">
+        <span class="k">韌體</span><span class="v num">9.0.0.6.102_41419</span>
+        <span class="pill warn" title="有可用的新版本"><svg class="i"><use href="#i-alert"/></svg>可更新</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg>搜尋設定或裝置<kbd>⌘K</kbd></div>
+      <button class="icon-btn" title="通知"><svg class="i"><use href="#i-bell"/></svg></button>
+    </header>
+
+    <main class="content">
+      <div class="page-h">
+        <h1>儀表板</h1>
+        <span class="aux"><span class="live-dot"></span>即時 · 每秒更新 · <span id="clock">15:18:08</span></span>
+      </div>
+
+      <!-- KPI row -->
+      <section class="grid">
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-down"/></svg>下載</div>
+          <div class="val"><span id="kDown">342</span><span class="unit">Mbps</span></div>
+          <svg class="spark" id="sDown" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-up"/></svg>上傳</div>
+          <div class="val"><span id="kUp">86</span><span class="unit">Mbps</span></div>
+          <svg class="spark" id="sUp" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-devices"/></svg>連線裝置</div>
+          <div class="val">23<span class="unit">台</span></div>
+          <div class="sub"><span>有線 7</span><span>無線 16</span><span>訪客 0</span></div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-cpu"/></svg>CPU<span class="aux" style="margin-left:auto">4 核心 · 58 °C</span></div>
+          <div class="val"><span id="kCpu">18</span><span class="unit">%</span></div>
+          <div class="meter"><i id="mCpu" style="width:18%"></i></div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-mem"/></svg>記憶體</div>
+          <div class="val"><span id="kMem">41</span><span class="unit">%</span></div>
+          <div class="meter"><i id="mMem" style="width:41%"></i></div>
+          <div class="sub"><span>已用 <span id="kMemUsed">840</span> MB</span><span>共 2,048 MB</span></div>
+        </div>
+        <div class="card kpi">
+          <div class="lbl"><svg class="i"><use href="#i-ping"/></svg>網路延遲</div>
+          <div class="val"><span id="kPing">12</span><span class="unit">ms</span></div>
+          <div class="sub"><span>封包遺失 0.0 %</span><span class="pill ok" style="height:18px;font-size:11px"><svg class="i"><use href="#i-check"/></svg>良好</span></div>
+        </div>
+      </section>
+
+      <!-- Traffic + WAN -->
+      <section class="grid">
+        <div class="card traffic">
+          <div class="card-h">
+            <h2>即時流量</h2>
+            <div class="legend">
+              <span><i style="background:var(--accent)"></i>下載</span>
+              <span><i style="background:var(--accent-2)"></i>上傳</span>
+            </div>
+            <div class="seg" style="margin-left:auto">
+              <button class="on">60 秒</button><button>1 小時</button><button>24 小時</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><svg id="chart"></svg></div>
+          <div class="chart-stats">
+            <div><span class="aux">下載峰值</span><span class="num"><span id="pDown">0</span><span class="unit">Mbps</span></span></div>
+            <div><span class="aux">上傳峰值</span><span class="num"><span id="pUp">0</span><span class="unit">Mbps</span></span></div>
+            <div><span class="aux">今日總量</span><span class="num">48.6<span class="unit">GB</span></span></div>
+            <div><span class="aux">WAN 頻寬使用率</span><span class="num"><span id="uWan">34</span><span class="unit">% / 1 Gbps</span></span></div>
+          </div>
+        </div>
+
+        <div class="card wan">
+          <div class="card-h">
+            <h2>網際網路（WAN）</h2>
+            <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>已連線</span>
+            <a class="more" href="#">設定<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+          </div>
+          <dl class="kv">
+            <dt>連線類型</dt><dd>自動取得 IP（DHCP）</dd>
+            <dt>WAN 連接埠</dt><dd>10G WAN/LAN1 · 10 Gbps</dd>
+            <dt>WAN IP</dt><dd class="num">203.0.113.42</dd>
+            <dt>預設閘道</dt><dd class="num">203.0.113.1</dd>
+            <dt>DNS</dt><dd class="num">1.1.1.1 · 8.8.8.8</dd>
+            <dt>IPv6</dt><dd><span class="pill off"><svg class="i"><use href="#i-minus"/></svg>未啟用</span></dd>
+            <dt>雙 WAN 備援</dt><dd><span class="pill off"><svg class="i"><use href="#i-minus"/></svg>未設定</span></dd>
+          </dl>
+          <div class="wan-foot">
+            <button class="btn"><svg class="i"><use href="#i-ping"/></svg>網路診斷</button>
+            <button class="btn"><svg class="i"><use href="#i-reset"/></svg>重新取得 IP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wi-Fi / Clients / Ports+Mesh -->
+      <section class="grid">
+        <div class="card wifi">
+          <div class="card-h">
+            <h2>Wi-Fi 狀態</h2>
+            <span class="aux">SSID：ASUS_E8 · Smart Connect 開啟</span>
+            <a class="more" href="#">設定<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+          </div>
+          <table>
+            <thead><tr><th>頻段</th><th>頻道 / 頻寬</th><th class="r">裝置</th><th class="r">使用率</th><th class="r">狀態</th></tr></thead>
+            <tbody>
+              <tr><td><span class="band-tag">2.4G</span></td><td class="num">6 / 20 MHz</td><td class="r num">5</td><td class="r num">62 %</td>
+                <td class="r"><span class="pill warn"><svg class="i"><use href="#i-alert"/></svg>干擾偏高</span></td></tr>
+              <tr><td><span class="band-tag">5G</span></td><td class="num">36 / 160 MHz</td><td class="r num">8</td><td class="r num">28 %</td>
+                <td class="r"><span class="pill ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+              <tr><td><span class="band-tag">6G-1</span></td><td class="num">37 / 320 MHz</td><td class="r num">3</td><td class="r num">11 %</td>
+                <td class="r"><span class="pill ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+              <tr><td><span class="band-tag">6G-2</span></td><td class="num">101 / 320 MHz</td><td class="r num">0</td><td class="r num">2 %</td>
+                <td class="r"><span class="pill ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+            </tbody>
+          </table>
+          <div class="guest">
+            <div class="t"><b>訪客網路</b><span class="aux">關閉中 · 開啟後訪客無法存取區域網路裝置</span></div>
+            <button class="toggle" id="guestToggle" role="switch" aria-checked="false" aria-label="訪客網路"></button>
+          </div>
+        </div>
+
+        <div class="card clients">
+          <div class="card-h">
+            <h2>流量最高的裝置</h2>
+            <a class="more" href="#">全部 23 台<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+          </div>
+          <table>
+            <thead><tr><th>裝置</th><th>連線</th><th class="r">下載</th><th class="r">上傳</th></tr></thead>
+            <tbody id="clientRows"></tbody>
+          </table>
+        </div>
+
+        <div class="side-col">
+          <div class="card">
+            <div class="card-h"><h2>有線連接埠</h2><span class="aux" style="margin-left:auto">5 / 7 已連接</span></div>
+            <div class="ports">
+              <div class="port up uplink"><div class="p-name">10G WAN</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>10G</div></div>
+              <div class="port up"><div class="p-name">2.5G W/L</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>2.5G</div></div>
+              <div class="port down"><div class="p-name">2.5G LAN2</div><div class="p-speed"><svg class="i"><use href="#i-minus"/></svg>未接</div></div>
+              <div class="port up"><div class="p-name">2.5G LAN3</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>2.5G</div></div>
+              <div class="port up"><div class="p-name">2.5G LAN4</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>1G</div></div>
+              <div class="port down"><div class="p-name">1G LAN5</div><div class="p-speed"><svg class="i"><use href="#i-minus"/></svg>未接</div></div>
+              <div class="port up"><div class="p-name">10G LAN6</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>10G</div></div>
+              <div class="port up"><div class="p-name">USB 3.0</div><div class="p-speed"><svg class="i"><use href="#i-check"/></svg>掛載</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h2>AiMesh 節點</h2><a class="more" href="#">管理<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a></div>
+            <div class="mesh-row">
+              <div class="t"><b>客廳 · RT-BE88U</b><span class="aux">回程 6 GHz · 2,402 Mbps · 9 台</span></div>
+              <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>良好</span>
+            </div>
+            <div class="mesh-row">
+              <div class="t"><b>書房 · ZenWiFi BT10</b><span class="aux">回程 有線 · 1 Gbps · 4 台</span></div>
+              <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>良好</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Dialogs -->
+<dialog id="dlgReboot">
+  <div class="dlg-h"><span class="ico"><svg class="i"><use href="#i-power"/></svg></span>重新啟動路由器？</div>
+  <div class="dlg-b">
+    重新啟動大約需要 <b class="num">2</b> 分鐘，期間：
+    <ul><li>所有 <b class="num">23</b> 台裝置會斷線</li><li>AiMesh 節點會一起重新連線</li><li>設定不會被清除</li></ul>
+  </div>
+  <div class="dlg-f">
+    <button class="btn" data-close>取消</button>
+    <button class="btn bad" data-act="reboot">重新啟動</button>
+  </div>
+</dialog>
+
+<dialog id="dlgReset">
+  <div class="dlg-h"><span class="ico"><svg class="i"><use href="#i-reset"/></svg></span>回復原廠設定？</div>
+  <div class="dlg-b">
+    這個動作<b style="color:var(--bad)">無法復原</b>，會清除：
+    <ul><li>Wi-Fi 名稱與密碼、管理員帳號</li><li>連接埠轉發、防火牆、VPN 規則</li><li>AiMesh 配對與家長控制設定</li></ul>
+    <label for="resetInput">建議先到「系統 → 備份」匯出設定。要繼續，請輸入 <b class="num">RESET</b></label>
+    <input id="resetInput" autocomplete="off" placeholder="RESET">
+  </div>
+  <div class="dlg-f">
+    <button class="btn" data-close>取消</button>
+    <button class="btn bad" data-act="reset" id="resetBtn" disabled>回復原廠設定</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const N = 60;
+const down = [], up = [];
+let tD = 342, tU = 86;
+for (let i = 0; i < N; i++) { down.push(rnd(300, 380)); up.push(rnd(70, 100)); }
+function rnd(a, b){ return a + Math.random() * (b - a); }
+
+/* ---- chart ---- */
+const chart = $('#chart');
+function drawChart(){
+  const w = chart.clientWidth, h = chart.clientHeight, padL = 40, padB = 18, padT = 6;
+  const max = 600, ticks = [0, 150, 300, 450, 600];
+  const x = i => padL + (w - padL - 4) * i / (N - 1);
+  const y = v => padT + (h - padT - padB) * (1 - v / max);
+  const line = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6F27A" stop-opacity=".22"/><stop offset="1" stop-color="#D6F27A" stop-opacity="0"/></linearGradient></defs>';
+  ticks.forEach(t => {
+    s += `<line x1="${padL}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.06)"/>`;
+    s += `<text x="${padL - 8}" y="${y(t) + 3}" fill="#6E7671" font-size="10" text-anchor="end">${t}</text>`;
+  });
+  s += `<text x="${padL - 8}" y="${padT + 2}" fill="#6E7671" font-size="9" text-anchor="end" dy="-1"></text>`;
+  [['-60s',0],['-45s',15],['-30s',30],['-15s',45],['現在',59]].forEach(([l,i]) =>
+    s += `<text x="${x(i)}" y="${h - 3}" fill="#6E7671" font-size="10" text-anchor="${i===59?'end':i===0?'start':'middle'}">${l}</text>`);
+  s += `<path d="${line(down)} L${x(N-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#gD)"/>`;
+  s += `<path d="${line(down)}" fill="none" stroke="#D6F27A" stroke-width="1.6"/>`;
+  s += `<path d="${line(up)}" fill="none" stroke="#7FD8C4" stroke-width="1.4"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(down[N-1])}" r="3" fill="#D6F27A"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(up[N-1])}" r="3" fill="#7FD8C4"/>`;
+  s += `<text x="${padL + 4}" y="${padT + 10}" fill="#6E7671" font-size="10">Mbps</text>`;
+  chart.innerHTML = s;
+}
+function spark(el, arr, color){
+  const w = el.clientWidth, h = el.clientHeight, a = arr.slice(-30);
+  const mn = Math.min(...a), mx = Math.max(...a);
+  const d = a.map((v, i) => (i ? 'L' : 'M') + (w * i / (a.length - 1)).toFixed(1) + ' ' + (h - 2 - (h - 4) * (v - mn) / ((mx - mn) || 1)).toFixed(1)).join('');
+  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.4"/>`;
+}
+
+/* ---- clients ---- */
+const clients = [
+  {n:'NAS-DS923', ic:'nas', c:'有線 2.5G', ci:'cable', d:148.2, u:42.6},
+  {n:'MacBookPro', ic:'laptop', c:'6 GHz', ci:'wifi', d:86.4, u:12.1},
+  {n:'LG-OLED-TV', ic:'tv', c:'5 GHz', ci:'wifi', d:52.7, u:1.3},
+  {n:'PS5', ic:'game', c:'有線 1G', ci:'cable', d:31.9, u:4.8},
+  {n:'Galaxy-Z-Fold7', ic:'phone', c:'6 GHz', ci:'wifi', d:12.4, u:3.2},
+  {n:'iPad-Air', ic:'tablet', c:'5 GHz', ci:'wifi', d:6.1, u:0.9},
+];
+function renderClients(){
+  $('#clientRows').innerHTML = clients.map(c => `<tr>
+    <td><span class="conn"><svg class="i"><use href="#i-${c.ic}"/></svg><span class="name">${c.n}</span></span></td>
+    <td><span class="conn"><svg class="i"><use href="#i-${c.ci}"/></svg>${c.c}</span></td>
+    <td class="r num">${c.d.toFixed(1)}<span class="unit">Mbps</span></td>
+    <td class="r num">${c.u.toFixed(1)}<span class="unit">Mbps</span></td></tr>`).join('');
+}
+
+/* ---- tick ---- */
+let up_s = 12*86400 + 4*3600 + 21*60 + 37;
+const t0 = new Date(); t0.setHours(15, 18, 8);
+let cpu = 18, mem = 41, ping = 12;
+function tick(){
+  tD = Math.max(220, Math.min(520, tD + rnd(-28, 28)));
+  tU = Math.max(50, Math.min(140, tU + rnd(-9, 9)));
+  down.push(tD); down.shift(); up.push(tU); up.shift();
+  $('#kDown').textContent = Math.round(tD);
+  $('#kUp').textContent = Math.round(tU);
+  $('#pDown').textContent = Math.round(Math.max(...down));
+  $('#pUp').textContent = Math.round(Math.max(...up));
+  $('#uWan').textContent = Math.round(tD / 10);
+  cpu = Math.max(8, Math.min(45, cpu + rnd(-4, 4))); mem = Math.max(39, Math.min(44, mem + rnd(-.4, .4)));
+  ping = Math.max(9, Math.min(18, ping + rnd(-1.5, 1.5)));
+  $('#kCpu').textContent = Math.round(cpu); $('#mCpu').style.width = cpu + '%';
+  $('#kMem').textContent = Math.round(mem); $('#mMem').style.width = mem + '%';
+  $('#kMemUsed').textContent = Math.round(2048 * mem / 100).toLocaleString();
+  $('#kPing').textContent = Math.round(ping);
+  clients.forEach(c => { c.d = Math.max(.1, c.d * rnd(.9, 1.1)); c.u = Math.max(.1, c.u * rnd(.9, 1.1)); });
+  clients.sort((a, b) => b.d - a.d); renderClients();
+  up_s++; const dd = Math.floor(up_s/86400), hh = Math.floor(up_s%86400/3600), mm = Math.floor(up_s%3600/60), ss = up_s%60;
+  const p = v => String(v).padStart(2, '0');
+  $('#uptime').textContent = `${dd} 天 ${p(hh)}:${p(mm)}:${p(ss)}`;
+  t0.setSeconds(t0.getSeconds() + 1);
+  $('#clock').textContent = `${p(t0.getHours())}:${p(t0.getMinutes())}:${p(t0.getSeconds())}`;
+  drawChart(); spark($('#sDown'), down, '#D6F27A'); spark($('#sUp'), up, '#7FD8C4');
+}
+renderClients(); tick(); setInterval(tick, 1000);
+addEventListener('resize', drawChart);
+
+/* ---- interactions ---- */
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => $('#' + b.dataset.open).showModal());
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('#resetInput').oninput = e => $('#resetBtn').disabled = e.target.value.trim() !== 'RESET';
+$('#dlgReset').addEventListener('close', () => { $('#resetInput').value = ''; $('#resetBtn').disabled = true; });
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+  b.closest('dialog').close();
+  toast(b.dataset.act === 'reboot' ? '（展示）已送出重新啟動指令' : '（展示）已送出回復原廠指令');
+});
+$('#guestToggle').onclick = e => {
+  const on = e.currentTarget.classList.toggle('on');
+  e.currentTarget.setAttribute('aria-checked', on);
+  e.currentTarget.previousElementSibling.querySelector('.aux').textContent = on ? '開啟中 · ASUS_E8_Guest · 0 台裝置' : '關閉中 · 開啟後訪客無法存取區域網路裝置';
+};
+document.querySelectorAll('.nav a:not(.on), .more, .seg button:not(.on)').forEach(a => a.onclick = e => { e.preventDefault(); toast('第一版只做了儀表板，其他頁面之後補上'); });
+</script>
+</body>
+</html>
