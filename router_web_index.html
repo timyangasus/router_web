@@ -3,28 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GT-BN98 Pro 管理後台 · 儀表板（石墨玻璃 v1）</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>GT-BN98 Pro 管理後台 · 儀表板（暖橘 v2）</title>
 <style>
 :root{
-  --bg:#0E1110; --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.06);
+  --bg:#090A10; --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.06);
   --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
-  --text-1:#ECEFEC; --text-2:#A9B0AB; --text-3:#6E7671;
-  --accent:#D6F27A; --accent-ink:#151A0A; --accent-2:#7FD8C4;
+  --text-1:#F6F5F7; --text-2:#C6C6D0; --text-3:#9D9DAE;
+  --accent:#FF6337; --accent-ink:#1C0905; --accent-2:#FFC58D;
   --ok:#3CC97F; --warn:#F2B84B; --bad:#F05A5A;
-  --r-sm:4px; --r-md:6px; --r-lg:8px;
+  --r-sm:4px; --r-md:6px; --r-lg:18px; --mono:ui-monospace,Menlo,monospace;
   --fs-num:26px; --fs-title:14px; --fs-body:13px; --fs-aux:11px;
-  --font:"Manrope","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --font:Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
   font-family:var(--font); font-size:var(--fs-body); color:var(--text-2);
   background:
-    radial-gradient(900px 500px at 18% -10%, rgba(127,216,196,.10), transparent 60%),
-    radial-gradient(700px 400px at 95% 0%, rgba(214,242,122,.05), transparent 60%),
+    radial-gradient(ellipse at 78% 0%,#411b1275,transparent 37%),
     var(--bg);
   font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
   overflow:hidden;
@@ -46,8 +42,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .nav-label{font-size:var(--fs-aux);color:var(--text-3);padding:6px 10px;letter-spacing:.4px}
 .nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:var(--r-md);color:var(--text-2);text-decoration:none;font-weight:500;position:relative}
 .nav a:hover{background:var(--panel-2);color:var(--text-1)}
-.nav a.on{background:var(--panel-2);color:var(--text-1)}
-.nav a.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--accent)}
+.nav a.on{background:linear-gradient(white,#dedee6);color:#121319;font-weight:600}
 .nav a .badge{margin-left:auto;font-size:var(--fs-aux);color:var(--text-3)}
 .nav a .badge.warn{color:var(--warn)}
 .danger{margin-top:auto;border:1px solid rgba(240,90,90,.35);border-radius:var(--r-lg);padding:10px;background:rgba(240,90,90,.05)}
@@ -95,29 +90,12 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .card-h .more{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:2px}
 .card-h .more:hover{color:var(--accent)}
 
-/* KPI */
-.kpi{grid-column:span 2;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-.kpi .lbl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);font-weight:500}
-.kpi .lbl svg.i{width:14px;height:14px;color:var(--text-3)}
-.kpi .val{font-size:var(--fs-num);font-weight:300;color:var(--text-1);line-height:1.1;letter-spacing:-.5px}
-.kpi .val .unit{font-size:12px;letter-spacing:0}
-.kpi .sub{display:flex;justify-content:space-between;font-size:var(--fs-aux);color:var(--text-3)}
-.meter{height:4px;border-radius:2px;background:var(--panel-2);overflow:hidden;margin-top:2px}
-.meter i{display:block;height:100%;background:var(--text-2);border-radius:2px;transition:width .6s}
-.spark{height:22px;width:100%}
-
-/* Traffic chart */
 .traffic{grid-column:span 8}
 .legend{display:flex;gap:14px;margin-left:12px;font-size:12px}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:2px;border-radius:1px}
 .chart-wrap{position:relative;height:160px}
 #chart{width:100%;height:100%;display:block}
-.chart-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
-.chart-stats div{display:flex;flex-direction:column;gap:2px}
-.chart-stats .num{font-size:15px;font-weight:500}
-
-/* WAN */
 .wan{grid-column:span 4;display:flex;flex-direction:column}
 .kv{display:grid;grid-template-columns:auto 1fr;row-gap:0}
 .kv dt,.kv dd{height:29px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
@@ -159,14 +137,14 @@ td .name{color:var(--text-1);font-weight:500}
 .port .p-speed svg.i{width:11px;height:11px;stroke-width:2.4}
 .port.up .p-speed{color:var(--ok)}
 .port.down .p-speed{color:var(--text-3);font-weight:500}
-.port.uplink{border-color:rgba(214,242,122,.4)}
+.port.uplink{border-color:rgba(255,99,55,.4)}
 .mesh-row{display:flex;align-items:center;gap:10px;height:40px;border-bottom:1px solid var(--line)}
 .mesh-row:last-child{border-bottom:0}
 .mesh-row .t{flex:1;min-width:0}
 .mesh-row .t b{display:block;color:var(--text-1);font-weight:500;font-size:13px}
 
 /* Dialog */
-dialog{margin:auto;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#151918;color:var(--text-2);width:420px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog{margin:auto;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#16171F;color:var(--text-2);width:420px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
 .dlg-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0;color:var(--text-1);font-size:15px;font-weight:600}
 .dlg-h .ico{width:30px;height:30px;border-radius:var(--r-md);display:grid;place-items:center;background:rgba(240,90,90,.12);color:var(--bad)}
@@ -179,8 +157,72 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
 .btn.bad{background:var(--bad);border-color:var(--bad);color:#1B0707}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1C211F;border:1px solid var(--line-2);color:var(--text-1);padding:10px 14px;border-radius:var(--r-md);font-size:13px;display:flex;gap:8px;align-items:center;transition:.25s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#21212B;border:1px solid var(--line-2);color:var(--text-1);padding:10px 14px;border-radius:var(--r-md);font-size:13px;display:flex;gap:8px;align-items:center;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.app{grid-template-columns:218px minmax(0,1fr)}
+.side{padding:20px 14px;background:linear-gradient(130deg,#20202a,#101117 75%);overflow:auto}
+.brand-mark{background:linear-gradient(135deg,#ff995c,#f43c13);color:white;width:34px;height:34px;border-radius:10px;box-shadow:0 0 20px #ff63372b}
+.nav a{border-radius:24px;height:37px;margin:2px 0;padding:0 14px}
+.nav{margin-bottom:20px}
+.top{background:#0b0c12a8;height:58px}
+.content{gap:18px;width:100%;max-width:1490px;margin:0 auto;padding:26px 3%}
+.page-h{align-items:center;justify-content:space-between}
+.page-h h1{font-size:30px;letter-spacing:-.8px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:1.6px;color:#b4afbb;margin-bottom:7px}
+.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#101015;border-radius:30px;padding:6px 12px;font:12px var(--mono)}
+.live-dot{background:var(--accent);animation:none;box-shadow:0 0 10px #ff633790}
+.surface,.summary{border-radius:var(--r-lg);border:1px solid #ffffff1c;background:radial-gradient(ellipse at 6% 0%,#ff70331a,transparent 44%),linear-gradient(150deg,#23232e,#11121a 60%,#0c0d13);box-shadow:inset 0 1px #ffffff0d,0 8px 20px #0003}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0;background:linear-gradient(105deg,#22222d,#101117 85%)}
+.metrics div{padding-left:12%;border-left:1px solid var(--line)}
+.metrics div:first-child{border:0}
+.metrics dt{font-size:12px;letter-spacing:.7px}
+.metrics dd{margin-top:6px;font:600 25px var(--mono);color:white}
+.metrics small,.rates small{font:12px Arial;color:#b3b1bd;margin-left:6px}
+.grid{grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:18px}
+.gauge,.traffic{grid-column:auto;padding:22px;display:flex;flex-direction:column}
+.gauge{text-align:center;align-items:center}
+.surface h2{font-size:16px;color:white}
+.dial{position:relative;display:grid;place-items:center;flex:1;width:100%}
+.dial svg{width:100%;height:clamp(172px,25vh,260px)}
+.dial strong{position:absolute;top:55%;transform:translateY(-50%);color:white;font:500 clamp(30px,3vw,48px) var(--mono);letter-spacing:-2px}
+#arc{stroke:var(--accent);filter:drop-shadow(0 0 5px #ff572a66);transition:stroke-dasharray .6s}
+.link{color:#dad9e1;font-size:12px;padding:6px 12px;background:#ffffff08;border:1px solid var(--line);border-radius:30px}
+.link:hover,.summary:hover{border-color:#ff9267}
+.chart-wrap{flex:1;min-height:158px;background:radial-gradient(ellipse at 55% 0,#431b1460,transparent 68%),#090a10;border:1px solid var(--line);border-radius:12px;padding:12px 13px 10px 3px}
+#chart{position:absolute;inset:12px 13px 10px 3px;width:calc(100% - 16px);height:calc(100% - 22px)}
+#chart path[stroke="#FF6337"]{filter:drop-shadow(0 0 4px #ff562466)}
+.rates{display:flex;gap:22px;align-items:center;margin-top:14px}
+.rates b{font:600 18px var(--mono);margin-left:7px}
+#kDown{color:var(--accent)}
+#kUp{color:var(--accent-2)}
+.seg,.seg button{border-radius:24px}
+.seg button.on{background:#f2f1f6;color:#111}
+.summaries{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.summary{display:flex;gap:14px;text-align:left;align-items:center;padding:20px}
+.summary b{display:block;color:white;margin-bottom:5px;font-size:15px}
+.summary .i{width:40px;height:40px;padding:9px;border-radius:12px;background:#101118;color:var(--tint);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--tint) 16%,transparent))}
+.summary:after{content:"›";margin-left:auto;font-size:21px}
+.detail{width:min(570px,94vw);padding:18px}
+.detail .card{border:none;background:none;padding:6px}
+.detail .btn{margin:12px 0 0 auto;display:block}
+@media(max-width:1100px){
+ .app{grid-template-columns:180px minmax(0,1fr)}
+ .content{padding:16px;gap:12px}
+ .summary,.traffic,.gauge{padding:14px}
+ .summary{gap:8px}.summary .i{display:none}
+ .grid,.summaries{gap:10px}.sb{padding:0 8px}
+}
+@media(max-width:900px){
+ .app{display:block;overflow:auto}.side{display:block;padding:10px}.brand,.nav-label,.nav-group:nth-child(2),.top .sb:nth-child(3){display:none}
+ .nav-group{display:flex;overflow:auto;margin:0}.nav{margin:0}.nav a{white-space:nowrap}
+ .grid{grid-template-columns:minmax(210px,1fr) minmax(0,2fr)}.dial{grid-template-columns:100%}.metrics{padding:12px 0}.content{padding:12px 16px}.summary{padding:12px}.page-h .eyebrow{display:none}
+ .top{padding:0 6px}.rates{gap:8px}.page-h h1{font-size:24px}.detail{overflow:auto}.detail .card{min-width:445px}
+}
+@media(max-width:690px){
+ .grid,.summaries{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;row-gap:14px}
+ .summary .i{display:block}.top .sb .k{display:none}
+}
+.dial{grid-template-columns:100%}
 </style>
 </head>
 <body>
@@ -235,7 +277,7 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
     <nav class="nav">
       <div class="nav-group">
         <div class="nav-label">常用</div>
-        <a href="#" class="on"><svg class="i"><use href="#i-dash"/></svg>儀表板</a>
+        <a href="#" class="on"><svg class="i"><use href="#i-dash"/></svg>網路總覽</a>
         <a href="#"><svg class="i"><use href="#i-devices"/></svg>裝置管理<span class="badge" id="navClients">23</span></a>
         <a href="#"><svg class="i"><use href="#i-wifi"/></svg>Wi-Fi<span class="badge warn" title="2.4 GHz 干擾偏高">! 1</span></a>
         <a href="#"><svg class="i"><use href="#i-mesh"/></svg>AiMesh<span class="badge">2</span></a>
@@ -252,12 +294,6 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
       </div>
     </nav>
 
-    <section class="danger" aria-label="危險操作">
-      <div class="danger-h"><svg class="i" style="width:13px;height:13px"><use href="#i-alert"/></svg>系統維護 · 危險操作</div>
-      <p>會中斷所有連線，請確認沒有人正在使用。</p>
-      <button class="btn-danger" data-open="dlgReboot"><svg class="i"><use href="#i-power"/></svg>重新啟動路由器</button>
-      <button class="btn-danger" data-open="dlgReset"><svg class="i"><use href="#i-reset"/></svg>回復原廠設定</button>
-    </section>
   </aside>
 
   <!-- ===== Main ===== -->
@@ -269,83 +305,56 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
       </div>
       <div class="sb"><span class="k">WAN IP</span><span class="v num">203.0.113.42</span></div>
       <div class="sb"><span class="k">運行時間</span><span class="v num" id="uptime">12 天 04:21:37</span></div>
-      <div class="sb">
-        <span class="k">韌體</span><span class="v num">9.0.0.6.102_41419</span>
-        <span class="pill warn" title="有可用的新版本"><svg class="i"><use href="#i-alert"/></svg>可更新</span>
-      </div>
       <div class="spacer"></div>
-      <div class="search"><svg class="i"><use href="#i-search"/></svg>搜尋設定或裝置<kbd>⌘K</kbd></div>
-      <button class="icon-btn" title="通知"><svg class="i"><use href="#i-bell"/></svg></button>
+      <button class="link" data-open="system">系統維護</button>
     </header>
 
     <main class="content">
       <div class="page-h">
-        <h1>儀表板</h1>
-        <span class="aux"><span class="live-dot"></span>即時 · 每秒更新 · <span id="clock">15:18:08</span></span>
+        <div><div class="eyebrow">NETWORK / OVERVIEW</div><h1>網路總覽</h1></div>
+        <span class="live"><span class="live-dot"></span>模擬資料 · <span id="clock"></span></span>
       </div>
-
-      <!-- KPI row -->
+      <dl class="surface metrics">
+        <div><dt>連線裝置</dt><dd>23<small>台</small></dd></div>
+        <div><dt>網路延遲</dt><dd><span id="kPing"></span><small>ms</small></dd></div>
+        <div><dt>CPU 使用率</dt><dd><span id="kCpu"></span><small>%</small></dd></div>
+        <div><dt>記憶體使用率</dt><dd><span id="kMem"></span><small>%</small></dd></div>
+      </dl>
       <section class="grid">
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-down"/></svg>下載</div>
-          <div class="val"><span id="kDown">342</span><span class="unit">Mbps</span></div>
-          <svg class="spark" id="sDown" preserveAspectRatio="none"></svg>
+        <div class="surface gauge">
+          <div class="eyebrow">BANDWIDTH</div><h2>下載頻寬使用率</h2>
+          <div class="dial">
+            <svg viewBox="0 0 220 190" aria-hidden="true">
+              <path id="track" d="M46 164 A90 90 0 1 1 174 164" pathLength="100" fill="none" stroke="#30303d" stroke-width="13" stroke-linecap="round"/>
+              <path id="arc" d="M46 164 A90 90 0 1 1 174 164" pathLength="100" fill="none" stroke-width="13" stroke-linecap="round"/>
+              <g fill="#aaa9b5" font-size="11" text-anchor="middle"><text x="46" y="186">0</text><text x="174" y="186">100%</text><text x="110" y="137">1 Gbps</text></g>
+            </svg>
+            <strong id="uWan"></strong>
+          </div>
+          <button class="link" data-open="network">WAN 詳細資訊 ›</button>
         </div>
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-up"/></svg>上傳</div>
-          <div class="val"><span id="kUp">86</span><span class="unit">Mbps</span></div>
-          <svg class="spark" id="sUp" preserveAspectRatio="none"></svg>
-        </div>
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-devices"/></svg>連線裝置</div>
-          <div class="val">23<span class="unit">台</span></div>
-          <div class="sub"><span>有線 7</span><span>無線 16</span><span>訪客 0</span></div>
-        </div>
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-cpu"/></svg>CPU<span class="aux" style="margin-left:auto">4 核心 · 58 °C</span></div>
-          <div class="val"><span id="kCpu">18</span><span class="unit">%</span></div>
-          <div class="meter"><i id="mCpu" style="width:18%"></i></div>
-        </div>
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-mem"/></svg>記憶體</div>
-          <div class="val"><span id="kMem">41</span><span class="unit">%</span></div>
-          <div class="meter"><i id="mMem" style="width:41%"></i></div>
-          <div class="sub"><span>已用 <span id="kMemUsed">840</span> MB</span><span>共 2,048 MB</span></div>
-        </div>
-        <div class="card kpi">
-          <div class="lbl"><svg class="i"><use href="#i-ping"/></svg>網路延遲</div>
-          <div class="val"><span id="kPing">12</span><span class="unit">ms</span></div>
-          <div class="sub"><span>封包遺失 0.0 %</span><span class="pill ok" style="height:18px;font-size:11px"><svg class="i"><use href="#i-check"/></svg>良好</span></div>
-        </div>
-      </section>
-
-      <!-- Traffic + WAN -->
-      <section class="grid">
-        <div class="card traffic">
-          <div class="card-h">
-            <h2>即時流量</h2>
-            <div class="legend">
-              <span><i style="background:var(--accent)"></i>下載</span>
-              <span><i style="background:var(--accent-2)"></i>上傳</span>
-            </div>
-            <div class="seg" style="margin-left:auto">
-              <button class="on">60 秒</button><button>1 小時</button><button>24 小時</button>
-            </div>
+        <div class="surface traffic">
+          <div class="card-h"><div><div class="eyebrow">TRAFFIC</div><h2>即時流量</h2></div>
+            <div class="seg" style="margin-left:auto"><button class="on">60 秒</button><button>1 小時</button><button>24 小時</button></div>
           </div>
           <div class="chart-wrap"><svg id="chart"></svg></div>
-          <div class="chart-stats">
-            <div><span class="aux">下載峰值</span><span class="num"><span id="pDown">0</span><span class="unit">Mbps</span></span></div>
-            <div><span class="aux">上傳峰值</span><span class="num"><span id="pUp">0</span><span class="unit">Mbps</span></span></div>
-            <div><span class="aux">今日總量</span><span class="num">48.6<span class="unit">GB</span></span></div>
-            <div><span class="aux">WAN 頻寬使用率</span><span class="num"><span id="uWan">34</span><span class="unit">% / 1 Gbps</span></span></div>
-          </div>
+          <div class="rates"><span>下載<b id="kDown"></b><small>Mbps</small></span><span>上傳<b id="kUp"></b><small>Mbps</small></span></div>
         </div>
+      </section>
+      <section class="summaries">
+        <button class="summary" style="--tint:#5edbff" data-open="wireless"><svg class="i"><use href="#i-wifi"/></svg><span><b>Wi-Fi</b><span style="color:var(--warn)">2.4 GHz 干擾偏高</span></span></button>
+        <button class="summary" style="--tint:#ff9765" data-open="ranking"><svg class="i"><use href="#i-devices"/></svg><span><b>裝置流量排行</b>有線 7 台 · 無線 16 台</span></button>
+        <button class="summary" style="--tint:#60e5bd" data-open="wired"><svg class="i"><use href="#i-lan"/></svg><span><b>有線網路與 AiMesh</b>5 個連接埠 · 2 個節點</span></button>
+      </section>
+    </main>
+  </div>
+</div>
 
-        <div class="card wan">
+<dialog class="detail" id="network"><div class="card wan">
           <div class="card-h">
             <h2>網際網路（WAN）</h2>
             <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>已連線</span>
-            <a class="more" href="#">設定<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+
           </div>
           <dl class="kv">
             <dt>連線類型</dt><dd>自動取得 IP（DHCP）</dd>
@@ -356,20 +365,14 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
             <dt>IPv6</dt><dd><span class="pill off"><svg class="i"><use href="#i-minus"/></svg>未啟用</span></dd>
             <dt>雙 WAN 備援</dt><dd><span class="pill off"><svg class="i"><use href="#i-minus"/></svg>未設定</span></dd>
           </dl>
-          <div class="wan-foot">
-            <button class="btn"><svg class="i"><use href="#i-ping"/></svg>網路診斷</button>
-            <button class="btn"><svg class="i"><use href="#i-reset"/></svg>重新取得 IP</button>
-          </div>
-        </div>
-      </section>
 
-      <!-- Wi-Fi / Clients / Ports+Mesh -->
-      <section class="grid">
-        <div class="card wifi">
+        </div>
+<button class="btn" data-close>關閉</button></dialog>
+<dialog class="detail" id="wireless"><div class="card wifi">
           <div class="card-h">
             <h2>Wi-Fi 狀態</h2>
             <span class="aux">SSID：ASUS_E8 · Smart Connect 開啟</span>
-            <a class="more" href="#">設定<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+
           </div>
           <table>
             <thead><tr><th>頻段</th><th>頻道 / 頻寬</th><th class="r">裝置</th><th class="r">使用率</th><th class="r">狀態</th></tr></thead>
@@ -390,10 +393,11 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
           </div>
         </div>
 
-        <div class="card clients">
+        <button class="btn" data-close>關閉</button></dialog>
+<dialog class="detail" id="ranking"><div class="card clients">
           <div class="card-h">
             <h2>流量最高的裝置</h2>
-            <a class="more" href="#">全部 23 台<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a>
+
           </div>
           <table>
             <thead><tr><th>裝置</th><th>連線</th><th class="r">下載</th><th class="r">上傳</th></tr></thead>
@@ -401,7 +405,8 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
           </table>
         </div>
 
-        <div class="side-col">
+        <button class="btn" data-close>關閉</button></dialog>
+<dialog class="detail" id="wired"><div class="side-col">
           <div class="card">
             <div class="card-h"><h2>有線連接埠</h2><span class="aux" style="margin-left:auto">5 / 7 已連接</span></div>
             <div class="ports">
@@ -416,7 +421,7 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
             </div>
           </div>
           <div class="card">
-            <div class="card-h"><h2>AiMesh 節點</h2><a class="more" href="#">管理<svg class="i" style="width:13px;height:13px"><use href="#i-chev"/></svg></a></div>
+            <div class="card-h"><h2>AiMesh 節點</h2></div>
             <div class="mesh-row">
               <div class="t"><b>客廳 · RT-BE88U</b><span class="aux">回程 6 GHz · 2,402 Mbps · 9 台</span></div>
               <span class="pill ok"><svg class="i"><use href="#i-check"/></svg>良好</span>
@@ -427,12 +432,15 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
             </div>
           </div>
         </div>
-      </section>
-    </main>
-  </div>
-</div>
+<button class="btn" data-close>關閉</button></dialog>
+<dialog class="detail" id="system"><p>韌體 9.0.0.6.102_41419 · 可更新</p><br>    <section class="danger" aria-label="危險操作">
+      <div class="danger-h"><svg class="i" style="width:13px;height:13px"><use href="#i-alert"/></svg>系統維護 · 危險操作</div>
+      <p>會中斷所有連線，請確認沒有人正在使用。</p>
+      <button class="btn-danger" data-open="dlgReboot"><svg class="i"><use href="#i-power"/></svg>重新啟動路由器</button>
+      <button class="btn-danger" data-open="dlgReset"><svg class="i"><use href="#i-reset"/></svg>回復原廠設定</button>
+    </section>
+<button class="btn" data-close>關閉</button></dialog>
 
-<!-- Dialogs -->
 <dialog id="dlgReboot">
   <div class="dlg-h"><span class="ico"><svg class="i"><use href="#i-power"/></svg></span>重新啟動路由器？</div>
   <div class="dlg-b">
@@ -466,41 +474,43 @@ const $ = s => document.querySelector(s);
 const N = 60;
 const down = [], up = [];
 let tD = 342, tU = 86;
-for (let i = 0; i < N; i++) { down.push(rnd(300, 380)); up.push(rnd(70, 100)); }
+function sample(i){
+  const wave = Math.sin(i/7) + .5*Math.sin(i/3.4);
+  return [330+95*wave+20*Math.cos(i/2),86+26*wave+12*Math.cos(i/4)];
+}
+let step=0, range=0;
+for(let i=1-N;i<=0;i++){const [d,u]=sample(i);down.push(d);up.push(u)}
+const historyData=[ [down,up], ...[2,5].map(scale=>{
+  const points=Array.from({length:N},(_,i)=>sample((i-N+1)*scale));
+  return [points.map(p=>p[0]),points.map(p=>p[1])];
+})];
 function rnd(a, b){ return a + Math.random() * (b - a); }
 
 /* ---- chart ---- */
 const chart = $('#chart');
 function drawChart(){
+  const [down,up]=historyData[range];
   const w = chart.clientWidth, h = chart.clientHeight, padL = 40, padB = 18, padT = 6;
   const max = 600, ticks = [0, 150, 300, 450, 600];
   const x = i => padL + (w - padL - 4) * i / (N - 1);
   const y = v => padT + (h - padT - padB) * (1 - v / max);
   const line = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
-  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6F27A" stop-opacity=".22"/><stop offset="1" stop-color="#D6F27A" stop-opacity="0"/></linearGradient></defs>';
+  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6337" stop-opacity=".44"/><stop offset="1" stop-color="#FF6337" stop-opacity="0"/></linearGradient></defs>';
   ticks.forEach(t => {
     s += `<line x1="${padL}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.06)"/>`;
-    s += `<text x="${padL - 8}" y="${y(t) + 3}" fill="#6E7671" font-size="10" text-anchor="end">${t}</text>`;
+    s += `<text x="${padL - 8}" y="${y(t) + 3}" fill="#9D9DAE" font-size="10" text-anchor="end">${t}</text>`;
   });
-  s += `<text x="${padL - 8}" y="${padT + 2}" fill="#6E7671" font-size="9" text-anchor="end" dy="-1"></text>`;
-  [['-60s',0],['-45s',15],['-30s',30],['-15s',45],['現在',59]].forEach(([l,i]) =>
-    s += `<text x="${x(i)}" y="${h - 3}" fill="#6E7671" font-size="10" text-anchor="${i===59?'end':i===0?'start':'middle'}">${l}</text>`);
+  s += `<text x="${padL - 8}" y="${padT + 2}" fill="#9D9DAE" font-size="9" text-anchor="end" dy="-1"></text>`;
+  [...['60s 45s 30s 15s','60m 45m 30m 15m','24h 18h 12h 6h'][range].split(' ').map((v,i)=>['−'+v,15*i]),['現在',59]].forEach(([l,i]) =>
+    s += `<text x="${x(i)}" y="${h - 3}" fill="#9D9DAE" font-size="10" text-anchor="${i===59?'end':i===0?'start':'middle'}">${l}</text>`);
   s += `<path d="${line(down)} L${x(N-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#gD)"/>`;
-  s += `<path d="${line(down)}" fill="none" stroke="#D6F27A" stroke-width="1.6"/>`;
-  s += `<path d="${line(up)}" fill="none" stroke="#7FD8C4" stroke-width="1.4"/>`;
-  s += `<circle cx="${x(N-1)}" cy="${y(down[N-1])}" r="3" fill="#D6F27A"/>`;
-  s += `<circle cx="${x(N-1)}" cy="${y(up[N-1])}" r="3" fill="#7FD8C4"/>`;
-  s += `<text x="${padL + 4}" y="${padT + 10}" fill="#6E7671" font-size="10">Mbps</text>`;
+  s += `<path d="${line(down)}" fill="none" stroke="#FF6337" stroke-width="2.4"/>`;
+  s += `<path d="${line(up)}" fill="none" stroke="#FFC58D" stroke-width="1.4"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(down[N-1])}" r="3" fill="#FF6337"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(up[N-1])}" r="3" fill="#FFC58D"/>`;
+  s += `<text x="${padL + 4}" y="${padT + 10}" fill="#9D9DAE" font-size="10">Mbps</text>`;
   chart.innerHTML = s;
 }
-function spark(el, arr, color){
-  const w = el.clientWidth, h = el.clientHeight, a = arr.slice(-30);
-  const mn = Math.min(...a), mx = Math.max(...a);
-  const d = a.map((v, i) => (i ? 'L' : 'M') + (w * i / (a.length - 1)).toFixed(1) + ' ' + (h - 2 - (h - 4) * (v - mn) / ((mx - mn) || 1)).toFixed(1)).join('');
-  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.4"/>`;
-}
-
-/* ---- clients ---- */
 const clients = [
   {n:'NAS-DS923', ic:'nas', c:'有線 2.5G', ci:'cable', d:148.2, u:42.6},
   {n:'MacBookPro', ic:'laptop', c:'6 GHz', ci:'wifi', d:86.4, u:12.1},
@@ -519,22 +529,21 @@ function renderClients(){
 
 /* ---- tick ---- */
 let up_s = 12*86400 + 4*3600 + 21*60 + 37;
-const t0 = new Date(); t0.setHours(15, 18, 8);
+const t0 = new Date();
 let cpu = 18, mem = 41, ping = 12;
 function tick(){
-  tD = Math.max(220, Math.min(520, tD + rnd(-28, 28)));
-  tU = Math.max(50, Math.min(140, tU + rnd(-9, 9)));
+  [tD,tU]=sample(++step);
+  for(const [d,u] of historyData.slice(1)){d[N-1]=tD;u[N-1]=tU}
   down.push(tD); down.shift(); up.push(tU); up.shift();
   $('#kDown').textContent = Math.round(tD);
   $('#kUp').textContent = Math.round(tU);
-  $('#pDown').textContent = Math.round(Math.max(...down));
-  $('#pUp').textContent = Math.round(Math.max(...up));
-  $('#uWan').textContent = Math.round(tD / 10);
+  const usage=(tD/10).toFixed(1);
+  $('#uWan').textContent=usage+'%';
+  $('#arc').style.strokeDasharray=usage+' 100';
   cpu = Math.max(8, Math.min(45, cpu + rnd(-4, 4))); mem = Math.max(39, Math.min(44, mem + rnd(-.4, .4)));
   ping = Math.max(9, Math.min(18, ping + rnd(-1.5, 1.5)));
-  $('#kCpu').textContent = Math.round(cpu); $('#mCpu').style.width = cpu + '%';
-  $('#kMem').textContent = Math.round(mem); $('#mMem').style.width = mem + '%';
-  $('#kMemUsed').textContent = Math.round(2048 * mem / 100).toLocaleString();
+  $('#kCpu').textContent = Math.round(cpu);
+  $('#kMem').textContent = Math.round(mem);
   $('#kPing').textContent = Math.round(ping);
   clients.forEach(c => { c.d = Math.max(.1, c.d * rnd(.9, 1.1)); c.u = Math.max(.1, c.u * rnd(.9, 1.1)); });
   clients.sort((a, b) => b.d - a.d); renderClients();
@@ -543,7 +552,7 @@ function tick(){
   $('#uptime').textContent = `${dd} 天 ${p(hh)}:${p(mm)}:${p(ss)}`;
   t0.setSeconds(t0.getSeconds() + 1);
   $('#clock').textContent = `${p(t0.getHours())}:${p(t0.getMinutes())}:${p(t0.getSeconds())}`;
-  drawChart(); spark($('#sDown'), down, '#D6F27A'); spark($('#sUp'), up, '#7FD8C4');
+  drawChart();
 }
 renderClients(); tick(); setInterval(tick, 1000);
 addEventListener('resize', drawChart);
@@ -563,7 +572,18 @@ $('#guestToggle').onclick = e => {
   e.currentTarget.setAttribute('aria-checked', on);
   e.currentTarget.previousElementSibling.querySelector('.aux').textContent = on ? '開啟中 · ASUS_E8_Guest · 0 台裝置' : '關閉中 · 開啟後訪客無法存取區域網路裝置';
 };
-document.querySelectorAll('.nav a:not(.on), .more, .seg button:not(.on)').forEach(a => a.onclick = e => { e.preventDefault(); toast('第一版只做了儀表板，其他頁面之後補上'); });
+document.querySelectorAll('.seg button').forEach((button,i)=>button.onclick=()=>{
+  $('.seg .on').classList.remove('on');
+  button.classList.add('on');range=i;drawChart();
+});
+const panels={'i-devices':'ranking','i-wifi':'wireless','i-mesh':'wired','i-globe':'network','i-lan':'wired','i-cog':'system'};
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  const icon=a.querySelector('use').getAttribute('href').slice(1);
+  if(panels[icon]) $('#'+panels[icon]).showModal();
+  else if(icon==='i-chart'||icon==='i-dash') $(icon==='i-chart'?'.traffic':'.top').scrollIntoView();
+  else toast('此設定頁尚未開放');
+});
 </script>
 </body>
 </html>
