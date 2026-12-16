@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-BN98 Pro · 儀表板（ASUS 標準版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="asus/asus-ui.css?v=1">
+<style>
+/* 儀表板資料密度高：gutter 用 guide 允許的 12px，卡片內距 16 */
+.main{gap:12px}
+.card{padding:16px}
+.card-h{margin-bottom:8px}
+.kpi{grid-column:span 2;display:flex;flex-direction:column;gap:4px}
+.kpi .lbl{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted)}
+.kpi .lbl svg.i{width:16px;height:16px}
+.kpi .lbl .chip{margin-left:auto;height:20px;font-size:12px;padding:0 6px}
+.kpi .v{font-family:var(--ff-tt);font-weight:500;font-size:30px;line-height:38px}
+.kpi .foot{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:var(--body-muted)}
+.spark{width:100%;height:20px;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--body-muted);margin-left:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:3px;border-radius:2px}
+#chart{width:100%;height:156px;display:block}
+.cstats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--divider);margin-top:8px;padding-top:8px}
+.cstats div{font-size:13px;letter-spacing:.24px;color:var(--body-muted)}
+.cstats b{display:block;font-family:var(--ff-tt);font-weight:500;font-size:18px;line-height:26px;color:var(--ink)}
+.res-row{display:grid;grid-template-columns:72px 1fr 56px;align-items:center;gap:10px;height:34px}
+.res-row span{font-size:13px;letter-spacing:.24px;color:var(--body-muted)}
+.res-row b{text-align:right;font-weight:500}
+.res-sep{border-top:1px solid var(--divider);margin:6px 0}
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.port{border:1px solid var(--border-muted);border-radius:var(--r-control);padding:6px 4px;text-align:center}
+.port small{display:block;font-size:11px;line-height:14px;color:var(--body-muted);white-space:nowrap}
+.port .st{font-size:12px;justify-content:center;margin-top:2px}
+.port .st svg.i{width:12px;height:12px}
+.port.wan{border-color:var(--primary)}
+td .bar{display:inline-block;width:56px;height:4px;border-radius:2px;background:var(--surface-secondary);vertical-align:middle;margin-right:6px;overflow:hidden}
+td .bar i{display:block;height:100%;background:var(--primary)}
+.kv.tight dt,.kv.tight dd{height:30px}
+</style>
+</head>
+<body data-page="dashboard">
+<main class="main">
+  <div class="ph">
+    <h1>儀表板</h1>
+    <span class="sub"><span class="live"></span>即時 · 每秒更新 · <span id="clock" class="num">14:16:38</span></span>
+    <div class="right"><button class="btn btn-sm btn-outline" data-todo><svg class="i"><use href="#i-update"/></svg>匯出報表</button></div>
+  </div>
+
+  <!-- KPI -->
+  <section class="g12 dense">
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-down"/></svg>下載</div>
+      <div class="v num"><span id="kDown">342</span><span class="unit">Mbps</span></div><svg class="spark" id="sDown" preserveAspectRatio="none"></svg></div>
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-up"/></svg>上傳</div>
+      <div class="v num"><span id="kUp">86</span><span class="unit">Mbps</span></div><svg class="spark" id="sUp" preserveAspectRatio="none"></svg></div>
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-devices"/></svg>連線裝置</div>
+      <div class="v num">23<span class="unit">台</span></div><div class="foot"><span>有線 7</span><span>無線 16</span><span>訪客 0</span></div></div>
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-cpu"/></svg>CPU</div>
+      <div class="v num"><span id="kCpu">18</span><span class="unit">%</span></div><div class="meter"><i id="mCpu" style="width:18%"></i></div></div>
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-mem"/></svg>記憶體</div>
+      <div class="v num"><span id="kMem">41</span><span class="unit">%</span></div><div class="meter"><i id="mMem" style="width:41%"></i></div></div>
+    <div class="card kpi"><div class="lbl"><svg class="i"><use href="#i-ping"/></svg>延遲<span class="chip ok"><svg class="i"><use href="#i-check"/></svg>良好</span></div>
+      <div class="v num"><span id="kPing">12</span><span class="unit">ms</span></div><div class="foot"><span>封包遺失 0.0 %</span><span>抖動 2 ms</span></div></div>
+  </section>
+
+  <!-- 流量 + 系統資源 -->
+  <section class="g12 dense">
+    <div class="card" style="grid-column:span 8">
+      <div class="card-h">
+        <h2>即時流量</h2>
+        <div class="legend"><span><i style="background:var(--primary)"></i>下載</span><span><i style="background:var(--gray-100)"></i>上傳</span></div>
+        <div class="r"><div class="tabs" role="tablist">
+          <button class="tab on" role="tab" aria-selected="true">60 秒</button>
+          <button class="tab" role="tab" data-todo>1 小時</button>
+          <button class="tab" role="tab" data-todo>24 小時</button>
+        </div></div>
+      </div>
+      <svg id="chart" role="img" aria-label="最近 60 秒的上下載流量"></svg>
+      <div class="cstats">
+        <div>下載峰值<b class="num"><span id="pDown">0</span><span class="unit">Mbps</span></b></div>
+        <div>上傳峰值<b class="num"><span id="pUp">0</span><span class="unit">Mbps</span></b></div>
+        <div>今日總量<b class="num">48.6<span class="unit">GB</span></b></div>
+        <div>WAN 使用率<b class="num"><span id="uWan">34</span><span class="unit">% / 1 Gbps</span></b></div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:span 4">
+      <div class="card-h"><h2>系統資源</h2><div class="r"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>溫度正常 58 °C</span></div></div>
+      <div class="res-row"><span>CPU 核心 1</span><div class="meter"><i class="core" style="width:22%"></i></div><b class="num c">22 %</b></div>
+      <div class="res-row"><span>CPU 核心 2</span><div class="meter"><i class="core" style="width:15%"></i></div><b class="num c">15 %</b></div>
+      <div class="res-row"><span>CPU 核心 3</span><div class="meter"><i class="core" style="width:19%"></i></div><b class="num c">19 %</b></div>
+      <div class="res-row"><span>CPU 核心 4</span><div class="meter"><i class="core" style="width:12%"></i></div><b class="num c">12 %</b></div>
+      <div class="res-sep"></div>
+      <dl class="kv tight">
+        <dt>記憶體</dt><dd class="num"><span id="memUsed">840</span>&nbsp;/ 2,048 MB</dd>
+        <dt>韌體</dt><dd><span class="num">9.0.0.6.102_41419</span>&nbsp;<span class="chip warn" style="height:20px;font-size:12px"><svg class="i"><use href="#i-alert"/></svg>可更新</span></dd>
+        <dt>USB 3.0</dt><dd class="num">已用 3.3 / 58.6 GB</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 裝置 / Wi-Fi / 有線 + WAN -->
+  <section class="g12 dense">
+    <div class="card" style="grid-column:span 5">
+      <div class="card-h">
+        <h2>裝置流量排行</h2>
+        <div class="r"><div class="tabs" role="tablist" id="devTabs">
+          <button class="tab on" data-f="all">全部</button><button class="tab" data-f="wired">有線</button><button class="tab" data-f="wifi">無線</button>
+        </div></div>
+      </div>
+      <table>
+        <thead><tr><th>裝置 · 連線</th><th class="r">下載</th><th class="r">上傳</th></tr></thead>
+        <tbody id="devRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card" style="grid-column:span 4">
+      <div class="card-h"><h2>Wi-Fi 頻段</h2><div class="r"><a class="link" href="#" data-todo>設定<svg class="i"><use href="#i-chev"/></svg></a></div></div>
+      <table>
+        <thead><tr><th>頻段</th><th>頻道 / 頻寬</th><th class="r">裝置</th><th class="r">狀態</th></tr></thead>
+        <tbody>
+          <tr><td><b>2.4 GHz</b></td><td class="num">6 / 20 MHz</td><td class="r num">5</td><td class="r"><span class="st warn"><svg class="i"><use href="#i-tri"/></svg>干擾偏高</span></td></tr>
+          <tr><td><b>5 GHz</b></td><td class="num">36 / 160 MHz</td><td class="r num">8</td><td class="r"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+          <tr><td><b>6 GHz-1</b></td><td class="num">37 / 320 MHz</td><td class="r num">3</td><td class="r"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+          <tr><td><b>6 GHz-2</b></td><td class="num">101 / 320 MHz</td><td class="r num">0</td><td class="r"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></td></tr>
+          <tr><td><b>訪客網路</b></td><td class="muted">—</td><td class="r num">0</td><td class="r"><span class="st off"><svg class="i"><use href="#i-minus"/></svg>關閉</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="grid-column:span 3">
+      <div class="card-h"><h2>有線連接埠</h2><div class="r"><span class="muted" style="font-size:13px">5 / 7 已接</span></div></div>
+      <div class="ports">
+        <div class="port wan"><small>WAN</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>10G</span></div>
+        <div class="port"><small>WAN2</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>2.5G</span></div>
+        <div class="port"><small>LAN2</small><span class="st off"><svg class="i"><use href="#i-minus"/></svg>未接</span></div>
+        <div class="port"><small>LAN3</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>2.5G</span></div>
+        <div class="port"><small>LAN4</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>1G</span></div>
+        <div class="port"><small>LAN5</small><span class="st off"><svg class="i"><use href="#i-minus"/></svg>未接</span></div>
+        <div class="port"><small>LAN6</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>10G</span></div>
+        <div class="port"><small>USB</small><span class="st ok"><svg class="i"><use href="#i-check"/></svg>掛載</span></div>
+      </div>
+      <div class="res-sep" style="margin:10px 0 2px"></div>
+      <dl class="kv tight">
+        <dt>WAN 類型</dt><dd>DHCP</dd>
+        <dt>閘道</dt><dd class="num">203.0.113.1</dd>
+        <dt>DNS</dt><dd class="num">1.1.1.1</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script src="asus/shell.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s);
+const N = 60, down = [], up = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+let tD = 342, tU = 86, cpu = 18, mem = 41, ping = 12;
+for (let i = 0; i < N; i++) { down.push(rnd(300, 380)); up.push(rnd(70, 100)); }
+
+function drawChart() {
+  const el = $('#chart'), w = el.clientWidth, h = el.clientHeight, L = 36, B = 18, T = 8;
+  const max = 600, x = i => L + (w - L - 4) * i / (N - 1), y = v => T + (h - T - B) * (1 - v / max);
+  const line = a => a.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#006ce1" stop-opacity=".16"/><stop offset="1" stop-color="#006ce1" stop-opacity="0"/></linearGradient></defs>';
+  [0, 150, 300, 450, 600].forEach(t => {
+    s += `<line x1="${L}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="#dcdcdc" ${t ? 'stroke-dasharray="2 3"' : ''}/>`;
+    s += `<text x="${L - 6}" y="${y(t) + 4}" fill="#4d4d4d" font-size="11" text-anchor="end">${t}</text>`;
+  });
+  [['-60 秒', 0, 'start'], ['-45', 15, 'middle'], ['-30', 30, 'middle'], ['-15', 45, 'middle'], ['現在', 59, 'end']].forEach(([l, i, a]) =>
+    s += `<text x="${x(i)}" y="${h - 3}" fill="#4d4d4d" font-size="11" text-anchor="${a}">${l}</text>`);
+  s += `<text x="${L + 4}" y="${T + 10}" fill="#4d4d4d" font-size="11">Mbps</text>`;
+  s += `<path d="${line(down)} L${x(N - 1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#gD)"/>`;
+  s += `<path d="${line(down)}" fill="none" stroke="#006ce1" stroke-width="2"/>`;
+  s += `<path d="${line(up)}" fill="none" stroke="#181818" stroke-width="1.5"/>`;
+  s += `<circle cx="${x(N - 1)}" cy="${y(down[N - 1])}" r="3.5" fill="#006ce1" stroke="#fff" stroke-width="1.5"/>`;
+  s += `<circle cx="${x(N - 1)}" cy="${y(up[N - 1])}" r="3.5" fill="#181818" stroke="#fff" stroke-width="1.5"/>`;
+  el.innerHTML = s;
+}
+function spark(el, a, color) {
+  const w = el.clientWidth, h = el.clientHeight, d = a.slice(-30), mn = Math.min(...d), mx = Math.max(...d);
+  el.innerHTML = `<path d="${d.map((v, i) => (i ? 'L' : 'M') + (w * i / (d.length - 1)).toFixed(1) + ' ' + (h - 2 - (h - 4) * (v - mn) / ((mx - mn) || 1)).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+}
+
+const devs = [
+  { n: 'NAS-DS923', ip: '192.168.50.20', ic: 'nas', t: 'wired', c: '有線 2.5G', d: 148.2, u: 42.6 },
+  { n: 'MacBookPro', ip: '192.168.50.117', ic: 'laptop', t: 'wifi', c: '6 GHz', d: 86.4, u: 12.1 },
+  { n: 'LG-OLED-TV', ip: '192.168.50.64', ic: 'tv', t: 'wifi', c: '5 GHz', d: 52.7, u: 1.3 },
+  { n: 'PS5', ip: '192.168.50.88', ic: 'game', t: 'wired', c: '有線 1G', d: 31.9, u: 4.8 },
+  { n: 'Galaxy-Z-Fold7', ip: '192.168.50.87', ic: 'phone', t: 'wifi', c: '6 GHz', d: 12.4, u: 3.2 },
+  { n: 'AS-202T', ip: '192.168.50.212', ic: 'laptop', t: 'wired', c: '有線 2.5G', d: 8.8, u: 2.2 },
+  { n: 'iPad-Air', ip: '192.168.50.110', ic: 'tablet', t: 'wifi', c: '5 GHz', d: 6.1, u: 0.9 },
+];
+let filter = 'all';
+function renderDevs() {
+  const list = devs.filter(d => filter === 'all' || d.t === filter).sort((a, b) => b.d - a.d).slice(0, 4);
+  const top = Math.max(...devs.map(d => d.d));
+  $('#devRows').innerHTML = list.map(d => `<tr>
+    <td><span class="dev">${ic(d.ic)}<span>${d.n}<small class="num">${d.c} · ${d.ip}</small></span></span></td>
+    <td class="r num"><span class="bar"><i style="width:${(d.d / top * 100).toFixed(0)}%"></i></span>${d.d.toFixed(1)}<span class="unit">Mbps</span></td>
+    <td class="r num">${d.u.toFixed(1)}<span class="unit">Mbps</span></td></tr>`).join('');
+}
+$('#devTabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('#devTabs .tab').forEach(t => t.classList.toggle('on', t === b));
+  filter = b.dataset.f; renderDevs();
+});
+
+const clk = new Date(); clk.setHours(14, 16, 38);
+const p2 = v => String(v).padStart(2, '0');
+function tick() {
+  tD = Math.max(220, Math.min(520, tD + rnd(-28, 28))); tU = Math.max(50, Math.min(140, tU + rnd(-9, 9)));
+  down.push(tD); down.shift(); up.push(tU); up.shift();
+  $('#kDown').textContent = Math.round(tD); $('#kUp').textContent = Math.round(tU);
+  $('#pDown').textContent = Math.round(Math.max(...down)); $('#pUp').textContent = Math.round(Math.max(...up));
+  $('#uWan').textContent = Math.round(tD / 10);
+  cpu = Math.max(8, Math.min(45, cpu + rnd(-4, 4))); mem = Math.max(39, Math.min(44, mem + rnd(-.4, .4))); ping = Math.max(9, Math.min(18, ping + rnd(-1.5, 1.5)));
+  $('#kCpu').textContent = Math.round(cpu); $('#mCpu').style.width = cpu + '%';
+  $('#kMem').textContent = Math.round(mem); $('#mMem').style.width = mem + '%';
+  $('#memUsed').textContent = Math.round(2048 * mem / 100).toLocaleString();
+  $('#kPing').textContent = Math.round(ping);
+  document.querySelectorAll('.core').forEach((c, i) => { const v = Math.max(4, Math.min(60, cpu + rnd(-8, 8))); c.style.width = v + '%'; c.closest('.res-row').querySelector('.c').textContent = Math.round(v) + ' %'; });
+  devs.forEach(d => { d.d = Math.max(.1, d.d * rnd(.92, 1.08)); d.u = Math.max(.1, d.u * rnd(.92, 1.08)); });
+  renderDevs();
+  clk.setSeconds(clk.getSeconds() + 1);
+  $('#clock').textContent = `${p2(clk.getHours())}:${p2(clk.getMinutes())}:${p2(clk.getSeconds())}`;
+  drawChart(); spark($('#sDown'), down, '#006ce1'); spark($('#sUp'), up, '#181818');
+}
+tick(); setInterval(tick, 1000);
+addEventListener('resize', drawChart);
+</script>
+</body>
+</html>

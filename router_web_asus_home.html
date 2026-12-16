@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-BN98 Pro · 首頁（ASUS 標準版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Inter:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="asus/asus-ui.css?v=1">
+<style>
+/* 拓撲 */
+.topo{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:0;padding:8px 4px 4px}
+.node{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:120px}
+.node .ring{width:64px;height:64px;border-radius:50%;border:1px solid var(--border-muted);display:grid;place-items:center;background:var(--canvas);position:relative}
+.node .ring svg.i{width:28px;height:28px;color:var(--ink)}
+.node.core .ring{width:80px;height:80px;background:var(--ink);border-color:var(--ink)}
+.node.core .ring svg.i{width:34px;height:34px;color:#fff}
+.node .badge{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;border:2px solid #fff}
+.node .badge svg.i{width:12px;height:12px;stroke-width:3}
+.node b{font-size:16px;line-height:22px;font-weight:500}
+.node span{font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted)}
+.wire{height:2px;background:var(--primary);position:relative;margin:0 8px 40px}
+.wire::after{content:"";position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--primary);animation:flow 2.4s linear infinite}
+@keyframes flow{from{left:0}to{left:calc(100% - 8px)}}
+.branches{display:flex;flex-direction:column;gap:8px;min-width:200px}
+.branch{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border:1px solid var(--border-muted);border-radius:var(--r-control);color:var(--ink)}
+.branch svg.i{color:var(--body-muted)}
+.branch b{font-family:var(--ff-tt);font-weight:500;font-size:18px;margin-left:auto}
+.branch:hover{border-color:var(--ink);text-decoration:none;color:var(--ink)}
+.stat3{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--divider);margin-top:16px;padding-top:16px}
+.stat3>div{padding:0 16px;border-left:1px solid var(--divider)}
+.stat3>div:first-child{border-left:0;padding-left:0}
+.stat3 .lbl{display:flex;align-items:center;gap:6px;font-size:13px;letter-spacing:.24px;color:var(--body-muted)}
+.stat3 .lbl svg.i{width:16px;height:16px}
+.stat3 .v{font-family:var(--ff-tt);font-weight:500;font-size:30px;line-height:38px}
+/* 快速開關 */
+.qs{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--divider)}
+.qs:last-child{border-bottom:0}
+.qs .qi{width:36px;height:36px;border-radius:var(--r-control);background:var(--surface-secondary);display:grid;place-items:center;flex:none}
+.qs .qi svg.i{width:18px;height:18px}
+.qs .qt{flex:1;min-width:0}
+.qs .qt b{display:block;font-weight:500;font-size:14px}
+.qs .qt span{font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted)}
+/* 常用功能 */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:1px solid var(--border-muted);border-radius:var(--r-control);color:var(--ink);text-align:left}
+.tile svg.i{width:24px;height:24px;color:var(--primary)}
+.tile b{font-weight:500}
+.tile span{font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted)}
+.tile:hover{border-color:var(--primary);text-decoration:none;color:var(--ink)}
+/* 事件 */
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--divider)}
+.ev:last-child{border-bottom:0}
+.ev .st{align-self:flex-start;margin-top:1px}
+.ev .et{flex:1;min-width:0}
+.ev .et b{display:block;font-weight:500}
+.ev .et span{font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted)}
+.ev time{font-size:13px;color:var(--body-muted);white-space:nowrap}
+/* Wi-Fi 卡 */
+.ssid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.ssid .f{border:1px solid var(--border-muted);border-radius:var(--r-control);padding:10px 12px}
+.ssid .f span{display:block;font-size:13px;letter-spacing:.24px;color:var(--body-muted)}
+.ssid .f b{font-weight:500;font-size:16px;line-height:24px;display:flex;align-items:center;gap:8px}
+.ssid .f button{margin-left:auto;font-size:13px;color:var(--primary)}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.band{border:1px solid var(--border-muted);border-radius:var(--r-control);padding:10px 12px}
+.band b{font-family:var(--ff-tt);font-weight:500;font-size:16px}
+.band .meta{font-size:13px;line-height:18px;letter-spacing:.24px;color:var(--body-muted);margin:2px 0 6px}
+.sec-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.sec-row>div{border:1px solid var(--border-muted);border-radius:var(--r-control);padding:12px}
+.sec-row .v{font-family:var(--ff-tt);font-weight:500;font-size:24px;line-height:32px}
+.sec-row span{font-size:13px;letter-spacing:.24px;color:var(--body-muted)}
+</style>
+</head>
+<body data-page="home">
+<main class="main">
+  <div class="ph">
+    <h1>首頁</h1>
+    <span class="sub">管理員 · 上次登入 2026/12/16 09:12（192.168.50.23）</span>
+  </div>
+
+  <div class="nb warning" role="status">
+    <span class="nb-ic"><svg class="i"><use href="#i-alert"/></svg></span>
+    <div class="nb-t"><b>有可用的韌體更新 9.0.0.6.102_42010</b><span>修正 2 項安全性問題，更新約需 5 分鐘，期間網路會中斷。</span></div>
+    <button class="btn btn-sm btn-outline" data-todo>查看並更新</button>
+    <button class="nb-x" aria-label="關閉通知" onclick="this.closest('.nb').remove()"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+
+  <section class="g12">
+    <div class="card" style="grid-column:span 8">
+      <div class="card-h">
+        <h2>網路狀態</h2>
+        <span class="chip ok"><svg class="i"><use href="#i-check"/></svg>一切正常</span>
+        <div class="r"><a class="link" href="router_web_asus_dashboard.html">看儀表板<svg class="i"><use href="#i-chev"/></svg></a></div>
+      </div>
+      <div class="topo">
+        <div class="node">
+          <div class="ring"><svg class="i"><use href="#i-cloud"/></svg><span class="badge"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <b>網際網路</b><span>DHCP · 203.0.113.42</span>
+        </div>
+        <div class="wire"></div>
+        <div class="node core">
+          <div class="ring"><svg class="i"><use href="#i-router"/></svg><span class="badge"><svg class="i"><use href="#i-check"/></svg></span></div>
+          <b>GT-BN98 Pro</b><span>192.168.50.1</span>
+        </div>
+        <div class="wire"></div>
+        <div class="branches">
+          <a class="branch" href="#" data-todo><svg class="i"><use href="#i-mesh"/></svg>AiMesh 節點<b class="num">2</b></a>
+          <a class="branch" href="#" data-todo><svg class="i"><use href="#i-cable"/></svg>有線裝置<b class="num">7</b></a>
+          <a class="branch" href="#" data-todo><svg class="i"><use href="#i-wifi"/></svg>無線裝置<b class="num">16</b></a>
+        </div>
+      </div>
+      <div class="stat3">
+        <div><div class="lbl"><svg class="i"><use href="#i-down"/></svg>下載</div><div class="v num"><span id="hDown">342</span><span class="unit">Mbps</span></div></div>
+        <div><div class="lbl"><svg class="i"><use href="#i-up"/></svg>上傳</div><div class="v num"><span id="hUp">86</span><span class="unit">Mbps</span></div></div>
+        <div><div class="lbl"><svg class="i"><use href="#i-ping"/></svg>網路延遲</div><div class="v num"><span id="hPing">12</span><span class="unit">ms</span></div></div>
+        <div><div class="lbl"><svg class="i"><use href="#i-chart"/></svg>今日總流量</div><div class="v num">48.6<span class="unit">GB</span></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:span 4">
+      <div class="card-h"><h2>快速開關</h2></div>
+      <div class="qs">
+        <span class="qi"><svg class="i"><use href="#i-wifi"/></svg></span>
+        <div class="qt"><b>Wi-Fi 主網路</b><span>ASUS_E8 · 4 個頻段</span></div>
+        <button class="toggle" role="switch" aria-checked="true" aria-label="Wi-Fi 主網路" data-msg="Wi-Fi 主網路"></button>
+      </div>
+      <div class="qs">
+        <span class="qi"><svg class="i"><use href="#i-guest"/></svg></span>
+        <div class="qt"><b>訪客網路</b><span class="qs-sub">關閉中</span></div>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="訪客網路" data-msg="訪客網路" data-on="ASUS_E8_Guest · 0 台" data-off="關閉中"></button>
+      </div>
+      <div class="qs">
+        <span class="qi"><svg class="i"><use href="#i-pause"/></svg></span>
+        <div class="qt"><b>暫停孩子上網</b><span class="qs-sub">家長控制 · 3 台裝置</span></div>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="暫停孩子上網" data-msg="暫停孩子上網" data-on="已暫停 · 3 台裝置" data-off="家長控制 · 3 台裝置"></button>
+      </div>
+      <div class="qs">
+        <span class="qi"><svg class="i"><use href="#i-shield"/></svg></span>
+        <div class="qt"><b>AiProtection</b><span>本週封鎖 12 次威脅</span></div>
+        <button class="toggle" role="switch" aria-checked="true" aria-label="AiProtection" data-msg="AiProtection"></button>
+      </div>
+      <div class="qs">
+        <span class="qi"><svg class="i"><use href="#i-vpn"/></svg></span>
+        <div class="qt"><b>VPN 伺服器</b><span class="qs-sub">WireGuard · 未啟用</span></div>
+        <button class="toggle" role="switch" aria-checked="false" aria-label="VPN 伺服器" data-msg="VPN 伺服器" data-on="WireGuard · 0 個連線" data-off="WireGuard · 未啟用"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="g12">
+    <div class="card" style="grid-column:span 8">
+      <div class="card-h"><h2>常用功能</h2></div>
+      <div class="tiles">
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-wifi"/></svg><b>變更 Wi-Fi 密碼</b><span>名稱、密碼與加密方式</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-mesh"/></svg><b>新增 AiMesh 節點</b><span>擴大訊號覆蓋範圍</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-devices"/></svg><b>封鎖或限速裝置</b><span>23 台裝置連線中</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-lan"/></svg><b>連接埠轉發</b><span>已設定 4 條規則</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-ping"/></svg><b>網路診斷</b><span>檢查連線與 DNS</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-gauge"/></svg><b>速度測試</b><span>上次 942 / 512 Mbps</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-update"/></svg><b>備份設定</b><span>上次備份 11/28</span></a>
+        <a class="tile" href="#" data-todo><svg class="i"><use href="#i-family"/></svg><b>家長控制排程</b><span>平日 22:00 後斷網</span></a>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:span 4">
+      <div class="card-h"><h2>近期事件</h2><div class="r"><a class="link" href="#" data-todo>全部紀錄<svg class="i"><use href="#i-chev"/></svg></a></div></div>
+      <div class="ev"><span class="st warn"><svg class="i"><use href="#i-tri"/></svg></span><div class="et"><b>2.4 GHz 干擾偏高</b><span>頻道 6 使用率 62 %，建議改用自動頻道</span></div><time>14:02</time></div>
+      <div class="ev"><span class="st err"><svg class="i"><use href="#i-x"/></svg></span><div class="et"><b>已封鎖惡意網站</b><span>iPad-Air 嘗試連到已知釣魚網址</span></div><time>11:47</time></div>
+      <div class="ev"><span class="st ok"><svg class="i"><use href="#i-check"/></svg></span><div class="et"><b>新裝置加入</b><span>Galaxy-Z-Fold7 · 6 GHz</span></div><time>09:30</time></div>
+      <div class="ev"><span class="st info"><svg class="i"><use href="#i-info"/></svg></span><div class="et"><b>自動備份完成</b><span>設定檔已存到 USB 3.0</span></div><time>03:00</time></div>
+    </div>
+  </section>
+
+  <section class="g12">
+    <div class="card" style="grid-column:span 7">
+      <div class="card-h"><h2>Wi-Fi 網路</h2><span class="muted" style="font-size:13px">Smart Connect 開啟</span><div class="r"><a class="link" href="#" data-todo>設定<svg class="i"><use href="#i-chev"/></svg></a></div></div>
+      <div class="ssid">
+        <div class="f"><span>網路名稱（SSID）</span><b>ASUS_E8</b></div>
+        <div class="f"><span>密碼 · WPA3-Personal</span><b><span id="pw" class="num" style="font-size:16px;color:var(--ink)">••••••••••</span><button id="pwBtn" aria-pressed="false">顯示</button></b></div>
+      </div>
+      <div class="bands">
+        <div class="band"><b>2.4 GHz</b><div class="meta">頻道 6 · 5 台</div><span class="st warn"><svg class="i"><use href="#i-tri"/></svg>干擾偏高</span></div>
+        <div class="band"><b>5 GHz</b><div class="meta">頻道 36 · 8 台</div><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></div>
+        <div class="band"><b>6 GHz-1</b><div class="meta">頻道 37 · 3 台</div><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></div>
+        <div class="band"><b>6 GHz-2</b><div class="meta">頻道 101 · 0 台</div><span class="st ok"><svg class="i"><use href="#i-check"/></svg>正常</span></div>
+      </div>
+    </div>
+    <div class="card" style="grid-column:span 5">
+      <div class="card-h"><h2>安全性</h2><span class="chip ok"><svg class="i"><use href="#i-check"/></svg>防護中</span><div class="r"><a class="link" href="#" data-todo>設定<svg class="i"><use href="#i-chev"/></svg></a></div></div>
+      <div class="sec-row">
+        <div><span>本週封鎖威脅</span><div class="v num">12</div></div>
+        <div><span>防火牆</span><div style="margin-top:6px"><span class="st ok"><svg class="i"><use href="#i-check"/></svg>開啟</span></div></div>
+        <div><span>遠端管理</span><div style="margin-top:6px"><span class="st off"><svg class="i"><use href="#i-minus"/></svg>關閉</span></div></div>
+      </div>
+      <dl class="kv">
+        <dt>管理員密碼強度</dt><dd><span class="st ok"><svg class="i"><use href="#i-check"/></svg>強</span></dd>
+        <dt>WPS</dt><dd><span class="st warn"><svg class="i"><use href="#i-tri"/></svg>開啟中，建議關閉</span></dd>
+        <dt>UPnP</dt><dd><span class="st off"><svg class="i"><use href="#i-minus"/></svg>關閉</span></dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script src="asus/shell.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s);
+let d = 342, u = 86, p = 12;
+setInterval(() => {
+  d = Math.max(240, Math.min(520, d + (Math.random() - .5) * 50));
+  u = Math.max(50, Math.min(140, u + (Math.random() - .5) * 16));
+  p = Math.max(9, Math.min(18, p + (Math.random() - .5) * 3));
+  $('#hDown').textContent = Math.round(d); $('#hUp').textContent = Math.round(u); $('#hPing').textContent = Math.round(p);
+}, 1000);
+document.addEventListener('toggle', e => {
+  const sw = e.target, on = e.detail, sub = sw.closest('.qs')?.querySelector('.qs-sub');
+  if (sub && sw.dataset.on) sub.textContent = on ? sw.dataset.on : sw.dataset.off;
+  toast(`${sw.dataset.msg}已${on ? '開啟' : '關閉'}`);
+});
+$('#pwBtn').onclick = e => {
+  const show = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+  e.currentTarget.setAttribute('aria-pressed', show);
+  e.currentTarget.textContent = show ? '隱藏' : '顯示';
+  $('#pw').textContent = show ? 'Gt98-Home-2026' : '••••••••••';
+};
+</script>
+</body>
+</html>
