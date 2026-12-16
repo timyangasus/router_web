@@ -39,6 +39,12 @@
     pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
     vpn:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    usb:'<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="6" y="8" width="12" height="14" rx="2"/>',
+    dns:'<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>',
+    refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+    light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    wave:'<path d="M3 12h3l3-7 4 14 3-7h5"/>',
     guest:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',
   };
   const sprite = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
@@ -69,6 +75,7 @@
       <div class="sn-label">常用</div>
       ${link('home', 'router_web_asus_home.html', 'home', '首頁')}
       ${link('dashboard', 'router_web_asus_dashboard.html', 'dash', '儀表板')}
+      ${link('netmap', 'router_web_asus_networkmap.html', 'map', '網路地圖')}
       ${link('devices', '#', 'devices', '裝置管理', '<span class="cnt num">23</span>')}
       ${link('wifi', '#', 'wifi', 'Wi-Fi', '<span class="cnt warn" title="2.4 GHz 干擾偏高">! 1</span>')}
       ${link('mesh', '#', 'mesh', 'AiMesh', '<span class="cnt num">2</span>')}
