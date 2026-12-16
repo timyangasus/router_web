@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT-BN98 Pro · 現代簡潔版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 現代簡潔版：沿用 ASUS guide 的藍色與回饋色，減少框線、拉開留白、只留每天要看的資訊 */
+:root{
+  --bg:#f4f5f7; --surface:#fff; --surface-2:#f7f8fa; --line:#eceef1;
+  --ink:#181818; --ink-2:#5f6368; --ink-3:#9aa0a6;
+  --primary:#006ce1; --primary-strong:#0051a8; --primary-soft:#ecf5ff;
+  --ok:#1a821c; --ok-soft:#e8f6e8; --warn:#856d00; --warn-soft:#faf4d7; --err:#b42d18; --err-soft:#fae6e3;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 24px rgba(16,24,40,.05);
+  --font:"Inter","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);font-size:14px;line-height:20px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:var(--r-sm)}
+.muted{color:var(--ink-2)}
+.unit{font-size:13px;color:var(--ink-3);font-weight:400;margin-left:3px}
+
+.app{display:grid;grid-template-columns:76px 1fr 392px;height:100vh}
+
+/* ---------- Rail ---------- */
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 0}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;margin-bottom:18px}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-3);position:relative}
+.rail a:hover{background:#e9ebee;color:var(--ink)}
+.rail a.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.rail a .dot{position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--warn);border:2px solid var(--bg)}
+.rail .sp{flex:1}
+.rail a[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:52px;white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;z-index:5}
+
+/* ---------- Main ---------- */
+.main{padding:24px 28px 24px 8px;display:flex;flex-direction:column;gap:20px;min-width:0;overflow:auto}
+.top{display:flex;align-items:center;gap:16px}
+.top h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.3px}
+.top .sub{font-size:13px;color:var(--ink-2)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;width:260px;height:40px;padding:0 14px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);color:var(--ink-3);font-size:13px}
+.search kbd{margin-left:auto;font-family:inherit;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink-2);position:relative}
+.icon-btn:hover{color:var(--ink)}
+.icon-btn .n{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--primary)}
+
+.card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:20px;min-width:0}
+.card-h{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card-h h2{font-size:15px;font-weight:600}
+.card-h .r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.link{font-size:13px;color:var(--ink-2);display:inline-flex;align-items:center;gap:2px}
+.link:hover{color:var(--primary)}
+.link svg.i{width:15px;height:15px}
+
+/* Status pill */
+.pill{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill svg.i{width:13px;height:13px;stroke-width:2.4}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.err{background:var(--err-soft);color:var(--err)}
+.pill.off{background:var(--surface-2);color:var(--ink-2)}
+
+/* ---------- Router 狀態區 ---------- */
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:24px 28px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -80px -140px auto;width:360px;height:360px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,108,225,.10),transparent);pointer-events:none}
+.device{width:168px;height:132px;position:relative}
+.device svg{width:100%;height:100%}
+.device .pulse{position:absolute;left:50%;bottom:22px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.hero-t .model{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.hero-t h2{font-size:30px;line-height:38px;font-weight:600;letter-spacing:-.5px;margin:4px 0 6px}
+.hero-t p{color:var(--ink-2);font-size:14px}
+.facts{display:flex;gap:28px;margin-top:18px}
+.facts div{display:flex;flex-direction:column;gap:2px}
+.facts span{font-size:12px;color:var(--ink-3)}
+.facts b{font-weight:500;font-size:14px}
+.health{width:132px;height:132px;position:relative}
+.health svg{width:100%;height:100%;transform:rotate(-90deg)}
+.health .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.health .c b{font-size:34px;line-height:38px;font-weight:600;letter-spacing:-1px}
+.health .c span{font-size:12px;color:var(--ink-2)}
+.hero-actions{display:flex;gap:8px;margin-top:18px}
+.btn{height:36px;padding:0 14px;border-radius:10px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn svg.i{width:16px;height:16px}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-strong)}
+.btn.soft{background:var(--surface-2);color:var(--ink)}
+.btn.soft:hover{background:#eceef1}
+.btn.danger{background:var(--err);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.metric{padding:18px 20px}
+.metric .lbl{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.metric .lbl svg.i{width:16px;height:16px;color:var(--ink-3)}
+.metric .v{font-size:28px;line-height:36px;font-weight:600;letter-spacing:-.5px;margin-top:6px}
+.metric .v .unit{font-size:13px}
+.metric .spark{width:100%;height:28px;display:block;margin-top:8px}
+.metric .meta{font-size:12px;color:var(--ink-3);margin-top:8px}
+
+/* Bottom */
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+#chart{width:100%;height:170px;display:block}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}
+.seg button{height:28px;padding:0 10px;border-radius:8px;font-size:12px;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.list-row{display:flex;align-items:center;gap:12px;height:46px}
+.list-row+.list-row{border-top:1px solid var(--line)}
+.av{width:34px;height:34px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.av svg.i{width:18px;height:18px}
+.list-row .t{flex:1;min-width:0}
+.list-row .t b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-row .t span{font-size:12px;color:var(--ink-3)}
+.list-row .v{font-weight:500;text-align:right;white-space:nowrap}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.band{display:flex;flex-direction:column;gap:2px}
+.band b{font-size:13px;font-weight:600}
+.band span{font-size:12px;color:var(--ink-3)}
+.band .st{font-size:12px;font-weight:500;display:flex;align-items:center;gap:3px}
+.band .st svg.i{width:12px;height:12px;stroke-width:2.6}
+.band .st.ok{color:var(--ok)} .band .st.warn{color:var(--warn)}
+
+/* ---------- AI chat ---------- */
+.chat{background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.chat-h{display:flex;align-items:center;gap:12px;padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.ai-av{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#006ce1,#4fa3ff);color:#fff;display:grid;place-items:center;flex:none}
+.ai-av svg.i{width:20px;height:20px}
+.chat-h b{display:block;font-size:15px;font-weight:600}
+.chat-h span{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.chat-h span i{width:6px;height:6px;border-radius:50%;background:#3ddc84}
+.chat-h .r{margin-left:auto}
+.msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.msg{max-width:88%;font-size:14px;line-height:22px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.msg.ai{align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--primary);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px}
+.msg.ai .bubble{background:var(--surface-2);padding:12px 14px;border-radius:16px 16px 16px 4px}
+.msg.ai .bubble b{font-weight:600}
+.msg.ai ul{margin:6px 0 0 18px}
+.acard{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.acard .ah{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px}
+.acard .ah svg.i{width:16px;height:16px;color:var(--primary)}
+.acard.danger .ah svg.i{color:var(--err)}
+.acard p{font-size:13px;color:var(--ink-2);margin:4px 0 10px;line-height:19px}
+.acard .acts{display:flex;gap:8px}
+.acard .kvs{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:6px 0 2px}
+.acard .kvs span{color:var(--ink-3)}
+.acard .bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;margin:8px 0 4px}
+.acard .bar i{display:block;height:100%;width:0;background:var(--primary);border-radius:3px;transition:width 1.6s ease}
+.typing{display:inline-flex;gap:4px;padding:14px;background:var(--surface-2);border-radius:16px 16px 16px 4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 12px}
+.sugg button{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);font-size:12px;color:var(--ink-2);background:var(--surface)}
+.sugg button:hover{border-color:var(--primary);color:var(--primary)}
+.composer{margin:0 20px 20px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:16px;background:var(--surface-2);border:1px solid transparent}
+.composer:focus-within{border-color:var(--primary);background:var(--surface)}
+.composer input{flex:1;height:36px;outline:none;font-size:14px}
+.composer input::placeholder{color:var(--ink-3)}
+.send{width:36px;height:36px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.send:disabled{background:#c9d4e3;cursor:default}
+.send svg.i{width:18px;height:18px}
+.disclaim{font-size:11px;color:var(--ink-3);text-align:center;margin:-12px 20px 14px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;transition:.2s;z-index:20;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg.i{width:16px;height:16px;color:#6fc371}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 18h6M9 14v4"/><rect x="17" y="8" width="5" height="11" rx="1.5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-mesh" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.2 15.8M13.2 7.2l4.6 8.6M7.5 18h9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-ping" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-nas" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h8"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-guest" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <!-- Rail -->
+  <nav class="rail" aria-label="主選單">
+    <div class="logo" title="GT-BN98 Pro"><svg class="i"><use href="#i-wifi"/></svg></div>
+    <a href="#" class="on" data-tip="總覽" aria-label="總覽"><svg class="i"><use href="#i-home"/></svg></a>
+    <a href="#" data-tip="裝置" aria-label="裝置" data-todo><svg class="i"><use href="#i-devices"/></svg></a>
+    <a href="#" data-tip="Wi-Fi" aria-label="Wi-Fi" data-todo><svg class="i"><use href="#i-wifi"/></svg><span class="dot" id="railDot"></span></a>
+    <a href="#" data-tip="AiMesh" aria-label="AiMesh" data-todo><svg class="i"><use href="#i-mesh"/></svg></a>
+    <a href="#" data-tip="流量分析" aria-label="流量分析" data-todo><svg class="i"><use href="#i-chart"/></svg></a>
+    <a href="#" data-tip="安全性" aria-label="安全性" data-todo><svg class="i"><use href="#i-shield"/></svg></a>
+    <div class="sp"></div>
+    <a href="#" data-tip="設定與系統維護" aria-label="設定與系統維護" data-todo><svg class="i"><use href="#i-cog"/></svg></a>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="top">
+      <div><h1>午安，管理員</h1><div class="sub">你的網路今天很穩定</div></div>
+      <div class="sp"></div>
+      <div class="search"><svg class="i" style="width:16px;height:16px"><use href="#i-search"/></svg>搜尋設定或裝置<kbd>⌘K</kbd></div>
+      <button class="icon-btn" aria-label="通知" data-todo><svg class="i"><use href="#i-bell"/></svg><span class="n"></span></button>
+    </div>
+
+    <!-- Router 狀態區 -->
+    <section class="card hero" aria-label="Router 狀態">
+      <div class="device" aria-hidden="true">
+        <svg viewBox="0 0 168 132">
+          <defs>
+            <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f36"/><stop offset="1" stop-color="#14161a"/></linearGradient>
+            <linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3f47"/><stop offset=".5" stop-color="#4b515a"/><stop offset="1" stop-color="#3a3f47"/></linearGradient>
+          </defs>
+          <g stroke="#2b2f36" stroke-width="6" stroke-linecap="round">
+            <path d="M30 70 L18 14"/><path d="M62 64 L58 6"/><path d="M106 64 L110 6"/><path d="M138 70 L150 14"/>
+          </g>
+          <path d="M14 78 Q14 66 26 64 L142 64 Q154 66 154 78 L150 112 Q148 120 138 120 L30 120 Q20 120 18 112 Z" fill="url(#body)"/>
+          <path d="M26 64 L142 64 Q154 66 154 78 L14 78 Q14 66 26 64Z" fill="url(#top)"/>
+          <rect x="60" y="92" width="48" height="3" rx="1.5" fill="#006ce1" opacity=".9"/>
+        </svg>
+        <span class="pulse"></span>
+      </div>
+      <div class="hero-t">
+        <div class="model">GT-BN98 Pro <span class="pill ok" id="heroPill"><svg class="i"><use href="#i-check"/></svg>運作正常</span></div>
+        <h2 id="heroTitle">網路一切順暢</h2>
+        <p id="heroSub">23 台裝置在線，Wi-Fi 4 個頻段運作中。2.4 GHz 有些干擾，可以讓 AI 助理幫你處理。</p>
+        <div class="facts">
+          <div><span>WAN IP</span><b>203.0.113.42</b></div>
+          <div><span>運行時間</span><b id="uptime">12 天 04:21</b></div>
+          <div><span>韌體</span><b>9.0.0.6.102</b></div>
+          <div><span>AiMesh</span><b>2 個節點</b></div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" data-ask="幫我做一次網路健檢"><svg class="i"><use href="#i-spark"/></svg>AI 網路健檢</button>
+          <button class="btn soft" data-ask="幫我測一下網速"><svg class="i"><use href="#i-gauge"/></svg>測速</button>
+          <button class="btn soft" data-ask="韌體要更新嗎？"><svg class="i"><use href="#i-refresh"/></svg>韌體可更新</button>
+        </div>
+      </div>
+      <div class="health" title="網路健康分數">
+        <svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" fill="none" stroke="#eef1f5" stroke-width="3.2"/>
+          <circle id="healthArc" cx="21" cy="21" r="18" fill="none" stroke="#006ce1" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 113.1" style="transition:stroke-dasharray 1s ease"/></svg>
+        <div class="c"><b id="healthV">0</b><span>健康分數</span></div>
+      </div>
+    </section>
+
+    <!-- 指標 -->
+    <section class="metrics">
+      <div class="card metric"><div class="lbl"><svg class="i"><use href="#i-down"/></svg>下載</div><div class="v"><span id="mDown">342</span><span class="unit">Mbps</span></div><svg class="spark" id="sDown" preserveAspectRatio="none"></svg></div>
+      <div class="card metric"><div class="lbl"><svg class="i"><use href="#i-up"/></svg>上傳</div><div class="v"><span id="mUp">86</span><span class="unit">Mbps</span></div><svg class="spark" id="sUp" preserveAspectRatio="none"></svg></div>
+      <div class="card metric"><div class="lbl"><svg class="i"><use href="#i-ping"/></svg>延遲</div><div class="v"><span id="mPing">12</span><span class="unit">ms</span></div><div class="meta">封包遺失 0 % · 抖動 2 ms</div></div>
+      <div class="card metric"><div class="lbl"><svg class="i"><use href="#i-devices"/></svg>裝置</div><div class="v"><span id="mDev">23</span><span class="unit">台</span></div><div class="meta">有線 7 · 無線 16 · 訪客 <span id="mGuest">0</span></div></div>
+    </section>
+
+    <!-- 流量 + 裝置 -->
+    <section class="row2">
+      <div class="card">
+        <div class="card-h"><h2>即時流量</h2>
+          <div class="legend" style="margin-left:10px"><span><i style="background:var(--primary)"></i>下載</span><span><i style="background:#9aa0a6"></i>上傳</span></div>
+          <div class="r"><div class="seg"><button class="on">1 分鐘</button><button data-todo>1 小時</button><button data-todo>24 小時</button></div></div>
+        </div>
+        <svg id="chart" role="img" aria-label="最近 1 分鐘上下載流量"></svg>
+        <div class="bands" id="bands"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>用量最多的裝置</h2><div class="r"><a class="link" href="#" data-todo>全部 23 台<svg class="i"><use href="#i-chev"/></svg></a></div></div>
+        <div id="devs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AI chat -->
+  <aside class="chat" aria-label="AI 助理">
+    <div class="chat-h">
+      <div class="ai-av"><svg class="i"><use href="#i-spark"/></svg></div>
+      <div><b>Router AI 助理</b><span><i></i>正在監看你的網路</span></div>
+      <div class="r"><button class="icon-btn" style="box-shadow:none;width:32px;height:32px" aria-label="清除對話" id="clearChat" title="清除對話"><svg class="i" style="width:16px;height:16px"><use href="#i-refresh"/></svg></button></div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sugg" id="sugg"></div>
+    <form class="composer" id="composer">
+      <input id="inp" placeholder="問問你的網路，例如：為什麼網路變慢？" autocomplete="off" aria-label="輸入訊息">
+      <button class="send" id="sendBtn" aria-label="送出" disabled><svg class="i"><use href="#i-send"/></svg></button>
+    </form>
+    <div class="disclaim">展示用的模擬回覆。會改動設定的操作都需要你按確認。</div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m) { const t = $('#toast'); t.innerHTML = ic('check') + m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* ---------- 狀態 ---------- */
+const state = { band24: 'warn', guest: false, paused: false, score: 92 };
+const bandsData = [['2.4 GHz', 'ch 6', 5, 'band24'], ['5 GHz', 'ch 36', 8], ['6 GHz-1', 'ch 37', 3], ['6 GHz-2', 'ch 101', 0]];
+function renderBands() {
+  $('#bands').innerHTML = bandsData.map(([n, ch, c, key]) => {
+    const warn = key && state[key] === 'warn';
+    return `<div class="band"><b>${n}</b><span>${key && !warn ? 'ch 自動' : ch} · ${c} 台</span><span class="st ${warn ? 'warn' : 'ok'}">${ic(warn ? 'alert' : 'check')}${warn ? '有干擾' : '正常'}</span></div>`;
+  }).join('');
+  $('#railDot').style.display = state.band24 === 'warn' ? '' : 'none';
+}
+function setScore(v) {
+  state.score = v; $('#healthArc').setAttribute('stroke-dasharray', `${(113.1 * v / 100).toFixed(1)} 113.1`);
+  let cur = +$('#healthV').textContent; const step = () => { cur += Math.sign(v - cur); $('#healthV').textContent = cur; if (cur !== v) requestAnimationFrame(step); }; step();
+}
+function renderHero() {
+  const issue = state.band24 === 'warn';
+  $('#heroPill').className = 'pill ' + (issue ? 'warn' : 'ok');
+  $('#heroPill').innerHTML = ic(issue ? 'alert' : 'check') + (issue ? '有 1 項建議' : '運作正常');
+  $('#heroTitle').textContent = issue ? '網路順暢，有一點小干擾' : '網路一切順暢';
+  $('#heroSub').textContent = issue
+    ? `${23 + (state.guest ? 0 : 0)} 台裝置在線，Wi-Fi 4 個頻段運作中。2.4 GHz 有些干擾，可以讓 AI 助理幫你處理。`
+    : '23 台裝置在線，所有頻段都正常。AI 助理會持續幫你留意。';
+}
+
+/* ---------- 裝置 ---------- */
+const devs = [['NAS-DS923', 'nas', '有線 2.5G', 148], ['MacBookPro', 'laptop', '6 GHz', 86], ['LG-OLED-TV', 'tv', '5 GHz', 53], ['Galaxy-Z-Fold7', 'phone', '6 GHz', 12], ['小明的 iPad', 'phone', '5 GHz · 家長控制', 6]];
+function renderDevs() {
+  $('#devs').innerHTML = devs.slice(0, 5).map(([n, i, c, v]) => {
+    const paused = state.paused && n.startsWith('小明');
+    return `<div class="list-row"><div class="av">${ic(i)}</div><div class="t"><b>${n}</b><span>${c}</span></div><div class="v">${paused ? '<span class="pill off">' + ic('pause') + '已暫停</span>' : Math.round(v) + '<span class="unit">Mbps</span>'}</div></div>`;
+  }).join('');
+}
+
+/* ---------- 圖表 ---------- */
+const N = 60, down = [], up = [];
+for (let i = 0; i < N; i++) { down.push(rnd(300, 380)); up.push(rnd(70, 100)); }
+let tD = 342, tU = 86, ping = 12;
+function path(arr, w, h, max, pad = 0) { return arr.map((v, i) => (i ? 'L' : 'M') + (pad + (w - pad) * i / (arr.length - 1)).toFixed(1) + ' ' + (h - 4 - (h - 12) * v / max).toFixed(1)).join(''); }
+function drawChart() {
+  const el = $('#chart'), w = el.clientWidth, h = el.clientHeight, max = 600, L = 32;
+  let s = '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#006ce1" stop-opacity=".14"/><stop offset="1" stop-color="#006ce1" stop-opacity="0"/></linearGradient></defs>';
+  [0, 200, 400, 600].forEach(t => { const y = h - 4 - (h - 12) * t / max; s += `<line x1="${L}" x2="${w}" y1="${y}" y2="${y}" stroke="#eceef1"/><text x="${L - 8}" y="${y + 4}" font-size="11" fill="#9aa0a6" text-anchor="end">${t}</text>`; });
+  const d = path(down, w, h, max, L);
+  s += `<path d="${d} L${w} ${h - 4} L${L} ${h - 4}Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#006ce1" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<path d="${path(up, w, h, max, L)}" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linejoin="round"/>`;
+  el.innerHTML = s;
+}
+function spark(el, arr, color) {
+  const w = el.clientWidth, h = el.clientHeight, a = arr.slice(-30), mn = Math.min(...a), mx = Math.max(...a);
+  const d = a.map((v, i) => (i ? 'L' : 'M') + (w * i / (a.length - 1)).toFixed(1) + ' ' + (h - 3 - (h - 6) * (v - mn) / ((mx - mn) || 1)).toFixed(1)).join('');
+  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"/>`;
+}
+let up_s = 12 * 86400 + 4 * 3600 + 21 * 60;
+function tick() {
+  tD = Math.max(220, Math.min(520, tD + rnd(-26, 26))); tU = Math.max(50, Math.min(140, tU + rnd(-8, 8))); ping = Math.max(9, Math.min(18, ping + rnd(-1.2, 1.2)));
+  down.push(tD); down.shift(); up.push(tU); up.shift();
+  $('#mDown').textContent = Math.round(tD); $('#mUp').textContent = Math.round(tU); $('#mPing').textContent = Math.round(ping);
+  devs.forEach(d => d[3] = Math.max(1, d[3] * rnd(.93, 1.07)));
+  drawChart(); spark($('#sDown'), down, '#006ce1'); spark($('#sUp'), up, '#9aa0a6'); renderDevs();
+  up_s++; const p = v => String(v).padStart(2, '0');
+  $('#uptime').textContent = `${Math.floor(up_s / 86400)} 天 ${p(Math.floor(up_s % 86400 / 3600))}:${p(Math.floor(up_s % 3600 / 60))}`;
+}
+
+/* ---------- AI chat（規則式模擬） ---------- */
+const msgs = $('#msgs');
+const scroll = () => msgs.scrollTop = msgs.scrollHeight;
+function addMe(t) { msgs.insertAdjacentHTML('beforeend', `<div class="msg me">${t.replace(/</g, '&lt;')}</div>`); scroll(); }
+async function addAi(html, card) {
+  const ty = document.createElement('div'); ty.className = 'msg ai'; ty.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+  msgs.appendChild(ty); scroll(); await sleep(650 + Math.random() * 400);
+  ty.innerHTML = `<div class="bubble"></div>`;
+  const b = ty.querySelector('.bubble'), plain = html.replace(/<[^>]+>/g, '');
+  for (let i = 1; i <= plain.length; i += 3) { b.textContent = plain.slice(0, i); scroll(); await sleep(12); }
+  b.innerHTML = html;
+  if (card) { ty.insertAdjacentHTML('beforeend', card); }
+  scroll(); return ty;
+}
+function setSugg(list) { $('#sugg').innerHTML = list.map(s => `<button type="button" data-ask="${s}">${s}</button>`).join(''); }
+
+const intents = [
+  { k: /健檢|檢查|狀況|狀態/, run: async () => {
+      const issue = state.band24 === 'warn';
+      await addAi(`我檢查了 <b>WAN、Wi-Fi、裝置與安全性</b>，健康分數 <b>${state.score}</b>：<ul><li>網際網路：正常，延遲 ${Math.round(ping)} ms</li><li>Wi-Fi：${issue ? '2.4 GHz 頻道 6 使用率 62 %，干擾偏高' : '4 個頻段都正常'}</li><li>安全性：本週封鎖 12 次威脅</li><li>韌體：有新版本可更新</li></ul>`,
+        issue ? actionCard('wifi', '把 2.4 GHz 改成自動頻道', '路由器會挑干擾最少的頻道，2.4 GHz 裝置約斷線 5 秒。', [['套用', 'fixBand', 'primary'], ['先不要', 'dismiss', 'soft']]) : '');
+      setSugg(issue ? ['為什麼 2.4 GHz 會干擾？', '今天誰用最多流量？'] : ['今天誰用最多流量？', '開啟訪客網路']);
+  } },
+  { k: /慢|干擾|2\.4|頻道/, run: async () => {
+      if (state.band24 !== 'warn') { await addAi('2.4 GHz 已經改用自動頻道，現在干擾正常。如果某台裝置還是慢，告訴我裝置名稱，我幫你看它的訊號。'); return; }
+      await addAi('2.4 GHz 目前在 <b>頻道 6</b>，附近有 9 個鄰居的網路也擠在這裡，使用率 62 %。這會讓 5 台 2.4 GHz 裝置（多半是智慧家電）回應變慢。改成自動頻道通常就能改善。',
+        actionCard('wifi', '把 2.4 GHz 改成自動頻道', '路由器會挑干擾最少的頻道，2.4 GHz 裝置約斷線 5 秒。', [['套用', 'fixBand', 'primary'], ['先不要', 'dismiss', 'soft']]));
+  } },
+  { k: /誰|流量|用最多|用量/, run: async () => {
+      const top = [...devs].sort((a, b) => b[3] - a[3]).slice(0, 3);
+      await addAi(`今天流量前三名：<ul>${top.map(d => `<li><b>${d[0]}</b> · ${d[2]} · 現在 ${Math.round(d[3])} Mbps</li>`).join('')}</ul>NAS 主要在做雲端備份，屬於正常狀況。`);
+      setSugg(['幫我暫停小明的上網', '幫我測一下網速']);
+  } },
+  { k: /暫停|孩子|小明|家長/, run: async () => {
+      if (state.paused) { await addAi('小明的 iPad 已經是暫停狀態。', actionCard('pause', '恢復小明的上網', '恢復後會照原本的家長控制排程。', [['恢復', 'resume', 'primary']])); return; }
+      await addAi('找到 <b>小明的 iPad</b>（家長控制群組，目前 6 Mbps）。要現在暫停它的上網嗎？',
+        actionCard('pause', '暫停小明的 iPad 上網', '會立即斷開網際網路，區域網路不受影響。可以隨時恢復。', [['暫停', 'pause', 'primary'], ['取消', 'dismiss', 'soft']]));
+  } },
+  { k: /訪客|guest|朋友/, run: async () => {
+      if (state.guest) { await addAi('訪客網路已經開著：<b>ASUS_E8_Guest</b>，密碼 <b>welcome-2026</b>。', actionCard('guest', '關閉訪客網路', '目前沒有裝置連線。', [['關閉', 'guestOff', 'soft']])); return; }
+      await addAi('可以幫你開一個訪客網路，訪客只能上網、看不到家裡的 NAS 和其他裝置。',
+        actionCard('guest', '開啟訪客網路', '<span class="kvs"><span>名稱</span>ASUS_E8_Guest<span>密碼</span>welcome-2026<span>期限</span>24 小時後自動關閉</span>', [['開啟', 'guestOn', 'primary'], ['取消', 'dismiss', 'soft']]));
+  } },
+  { k: /網速|測速|速度/, run: async () => {
+      const m = await addAi('開始測速，大約 5 秒…', `<div class="acard"><div class="ah">${ic('gauge')}速度測試</div><div class="bar"><i id="sp${Date.now()}"></i></div><p class="sp-r" style="margin:0">測試中…</p></div>`);
+      const bar = m.querySelector('.bar i'); requestAnimationFrame(() => bar.style.width = '100%'); await sleep(1800);
+      const d = Math.round(rnd(900, 960)), u = Math.round(rnd(480, 520));
+      m.querySelector('.sp-r').innerHTML = `下載 <b>${d} Mbps</b> · 上傳 <b>${u} Mbps</b> · 延遲 <b>${Math.round(ping)} ms</b>`;
+      await addAi(`結果符合你 1 Gbps 方案的 ${Math.round(d / 10)} %，網路線路狀況很好。`);
+  } },
+  { k: /韌體|更新|firmware/, run: async () => {
+      await addAi('有新韌體 <b>9.0.0.6.102_42010</b>，修正 2 項安全性問題。更新約 5 分鐘，期間網路會中斷，建議在沒人使用時進行。',
+        actionCard('refresh', '排程今晚 03:00 更新', '更新完成後我會通知你。', [['排程', 'schedule', 'primary'], ['現在不要', 'dismiss', 'soft']]));
+  } },
+  { k: /重啟|重新啟動|reboot|restart/, run: async () => {
+      await addAi('重新啟動會讓 <b>23 台裝置斷線約 2 分鐘</b>。如果是網路變慢，我建議先讓我做一次健檢，通常不需要重啟。',
+        actionCard('power', '重新啟動路由器', '所有設定都會保留，AiMesh 節點會一起重新連線。', [['確認重新啟動', 'reboot', 'danger'], ['先做健檢', 'askCheck', 'soft']], true));
+  } },
+];
+function actionCard(icon, title, desc, acts, danger) {
+  return `<div class="acard ${danger ? 'danger' : ''}"><div class="ah">${ic(icon)}${title}</div><p>${desc}</p><div class="acts">${acts.map(([l, a, c]) => `<button type="button" class="btn ${c}" data-act="${a}">${l}</button>`).join('')}</div></div>`;
+}
+const actions = {
+  fixBand: async () => { state.band24 = 'ok'; renderBands(); renderHero(); setScore(98); toast('2.4 GHz 已改為自動頻道'); await addAi('完成了。2.4 GHz 換到 <b>頻道 11</b>，使用率從 62 % 降到 18 %，健康分數提升到 <b>98</b>。'); setSugg(['今天誰用最多流量？', '開啟訪客網路', '幫我測一下網速']); },
+  pause: async () => { state.paused = true; renderDevs(); toast('已暫停小明的 iPad'); await addAi('已暫停 <b>小明的 iPad</b> 的上網。需要恢復時跟我說一聲就好。'); setSugg(['恢復小明的上網', '今天誰用最多流量？']); },
+  resume: async () => { state.paused = false; renderDevs(); toast('已恢復小明的 iPad'); await addAi('已恢復，會照原本的家長控制排程（平日 22:00 後斷網）。'); },
+  guestOn: async () => { state.guest = true; toast('訪客網路已開啟'); await addAi('訪客網路已開啟，24 小時後會自動關閉。可以把名稱和密碼傳給朋友。'); setSugg(['關閉訪客網路', '幫我測一下網速']); },
+  guestOff: async () => { state.guest = false; toast('訪客網路已關閉'); await addAi('訪客網路已關閉。'); },
+  schedule: async () => { toast('已排程今晚 03:00 更新'); await addAi('已排程在 <b>今晚 03:00</b> 更新韌體，完成後會通知你。'); },
+  reboot: async () => { toast('（展示）已送出重新啟動指令'); await addAi('已送出重新啟動指令（展示用，實際沒有重啟）。約 2 分鐘後恢復。'); },
+  askCheck: () => ask('幫我做一次網路健檢'),
+  dismiss: async () => { await addAi('好的，有需要再叫我。'); },
+};
+async function ask(text) {
+  if (!text.trim()) return;
+  addMe(text); $('#inp').value = ''; $('#sendBtn').disabled = true; $('#sugg').innerHTML = '';
+  const it = intents.find(i => i.k.test(text));
+  if (it) await it.run();
+  else { await addAi('我可以幫你查網路狀況、找出用量大的裝置、暫停孩子上網、開訪客網路、測速或安排韌體更新。試試下面的問題：'); setSugg(['幫我做一次網路健檢', '為什麼網路變慢？', '開啟訪客網路']); }
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-ask]'); if (a) { ask(a.dataset.ask); return; }
+  const act = e.target.closest('[data-act]');
+  if (act) { act.closest('.acts').querySelectorAll('button').forEach(b => b.disabled = true); act.textContent = act.textContent.includes('取消') || act.textContent.includes('不要') ? act.textContent : '✓ ' + act.textContent; actions[act.dataset.act](); return; }
+  const t = e.target.closest('[data-todo]'); if (t) { e.preventDefault(); toast('這一版先做總覽頁，其他頁面之後補上'); }
+});
+$('#inp').addEventListener('input', e => $('#sendBtn').disabled = !e.target.value.trim());
+$('#composer').addEventListener('submit', e => { e.preventDefault(); ask($('#inp').value); });
+async function greet() {
+  msgs.innerHTML = '';
+  await addAi('嗨，我是你的 Router AI 助理。我剛看過一遍：網路很穩，<b>2.4 GHz 有一點干擾</b>，要我幫你處理嗎？');
+  setSugg(['幫我做一次網路健檢', '為什麼 2.4 GHz 會干擾？', '今天誰用最多流量？', '開啟訪客網路']);
+}
+$('#clearChat').addEventListener('click', greet);
+
+renderBands(); renderHero(); renderDevs(); tick(); setInterval(tick, 1000);
+setTimeout(() => setScore(92), 300); greet();
+addEventListener('resize', drawChart);
+</script>
+</body>
+</html>
