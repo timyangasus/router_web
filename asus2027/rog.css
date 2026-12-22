@@ -1,13 +1,12 @@
 /* ROG gaming colour version: [data-color=rog]. Loaded after ui2027.css and networkmap.css.
    Source: Figma ROG component sheets (dark row "_ROG", light row "_LIGHT") and the Common layout frames.
    State rule from the sheets: hover = blue, pressed = red, focus = cyan (dark) / indigo (light).
-   Red is the only strong hue: --green (ports, links, second chart series) is the sheets' neutral "Control Secondary",
-   and --ok is a soft sage of our own for connected / mounted status. Orange stays on the 2027 value. */
+   Green and orange status colours are not in the sheets, so they stay on the 2027 values. */
 [data-color=rog]{
   --label-1:#1a1a1a;--label-2:#4d4d4d;--label-3:#666;--label-4:#999;--on-accent:#f2f2f2;
   --bg-1:#ededed;--bg-2:#f3f3f3;--bg-3:#ccc;--sep:#ccc;--sep-strong:#7f7f7f;
   --blue:#cc000e;--blue-hover:#0069a6;--blue-press:#cc000e;--blue-subtle:#f5d9db;--blue-tint:#f8e3e5;
-  --red:#cc000e;--red-tint:#f8e3e5;--green:#4d4d4d;--green-tint:#dfdfdf;--ok:#376a4c;--ok-tint:#dbe5de;--sec:#0069a6;--sec-tint:#d9eaf4;--focus:#4545ff;
+  --red:#cc000e;--red-tint:#f8e3e5;--sec:#0069a6;--sec-tint:#d9eaf4;--focus:#4545ff;
   --g-blue:url("img/gradient-rog.svg");--g-bar:linear-gradient(90deg,#4646ff,#cd010f);
   --page:#f7f7f7;--side:#e7e7e7;--card:#cfcfcf40;--ctl:#999;--ctl-bg:#ffffff33;--knob:#f2f2f2;
   --imp:linear-gradient(#f2f2f2,#ccc);--imp-h:linear-gradient(#f2f2f2,#99d9ff);--imp-p:linear-gradient(#f2f2f2,#ffc2c8);--basic-h:#00a1ff33;--basic-p:#ff99a433;
@@ -17,16 +16,12 @@
   --label-1:#f2f2f2;--label-2:#b3b3b3;--label-3:#7f7f7f;--label-4:#666;
   --bg-1:#1b1b1b;--bg-2:#141212;--bg-3:#333;--sep:#333;--sep-strong:#666;
   --blue:#ff1929;--blue-hover:#148ac4;--blue-press:#ff1929;--blue-subtle:#3b0f13;--blue-tint:#2a0d10;
-  --red:#ff1929;--red-tint:#2a0d10;--green:#ccc;--green-tint:#333;--ok:#7fb895;--ok-tint:#202b24;--sec:#148ac4;--sec-tint:#08202c;--focus:#00d5ff;
+  --red:#ff1929;--red-tint:#2a0d10;--sec:#148ac4;--sec-tint:#08202c;--focus:#00d5ff;
   --g-blue:url("img/gradient-rog-dark.svg");
   --page:#101010;--side:#181818;--card:#30303059;--ctl:#666;--ctl-bg:#00000033;--knob:#0f0f0f;
   --imp:linear-gradient(#4d4d4d,#101010);--imp-h:linear-gradient(#08364c,#080808);--imp-p:linear-gradient(#4d080c,#080808);--basic-h:#08364c33;--basic-p:#4d080c33;
   --track:#333;
 }
-[data-color=rog] img[data-wanicon][src*=success]{content:url("img/status-success-rog.svg")}
-[data-color=rog][data-theme=dark] img[data-wanicon][src*=success]{content:url("img/status-success-rog-dark.svg")}
-[data-color=rog] :is(.badge.ok,.wanst .t-green){color:var(--ok)}
-[data-color=rog] .badge.ok{background:var(--ok-tint)}
 .t-sec{color:var(--sec)}
 .brand .rog{display:none}
 [data-color=rog] .brand .std{display:none}
