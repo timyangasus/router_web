@@ -48,13 +48,11 @@
 [data-color=rog] :is(.drbody .block,.hist button){background:var(--bg-2)}
 [data-color=rog] .popup{border:1px solid var(--ctl)}
 
-/* Buttons: corner brackets; basic = outline, importance = gradient */
+/* Buttons: basic = outline, importance = gradient. The sheet's corner brackets are left out on request. */
 [data-color=rog] :is(.btn-primary,.btn-secondary){position:relative;height:28px;padding:0 16px;border:1px solid var(--ctl);color:var(--label-1);font-weight:400;background:var(--ctl-bg)}
 [data-color=rog] .btn-primary{background:var(--imp)}
 [data-color=rog] .totop{position:fixed}
 [data-color=rog] .btn-primary.icon{width:32px;height:32px;padding:0}
-[data-color=rog] :is(.btn-primary,.btn-secondary):not(:disabled)::after{--l:linear-gradient(currentColor,currentColor);content:"";position:absolute;inset:-1px;pointer-events:none;
-  background:var(--l) 0 0/6px 1px,var(--l) 0 0/1px 6px,var(--l) 100% 0/6px 1px,var(--l) 100% 0/1px 6px,var(--l) 0 100%/6px 1px,var(--l) 0 100%/1px 6px,var(--l) 100% 100%/6px 1px,var(--l) 100% 100%/1px 6px;background-repeat:no-repeat}
 [data-color=rog] :is(.btn-primary,.btn-secondary):disabled{color:var(--label-4)}
 [data-color=rog] .btn-secondary:is([aria-pressed=true],[aria-checked=true]){color:var(--label-1);background:var(--blue-subtle);border-color:var(--blue)}
 [data-color=rog] .btn-secondary:hover:not(:disabled){background:var(--basic-h);border-color:var(--sec)}

@@ -28,19 +28,6 @@
   --backdrop-1:#181818;--backdrop-2:#181818;--glass-1:#262626a6;--glass-2:#262626d9;
   --shadow:#ffffff0d;--edge:#4c90ef33;--track:#4d4d4d;--line-2:.4;
 }
-/* Red-purple colour version. Gradient stops come from the guide's Gradient/Red styles; the solid accent is their midpoint.
-   Error red moves to #CB1100 so that it stays apart from the accent. */
-[data-color=rose]{
-  --blue:#a70065;--blue-hover:#850057;--blue-press:#5f0046;--blue-subtle:#fbe1f0;--blue-tint:#fdf3f9;
-  --red:#cb1100;--red-tint:#fff4f2;
-  --g-blue:url("img/gradient-rose.svg");--backdrop-2:#fdf3f9;--edge:#a7006533;--hi:#fbe1f0;--glow:#4a0040;
-  --g-bar:linear-gradient(-90deg,#ffb3ca,#ff7367 25%,#d40059 55%,#790071);
-}
-[data-color=rose][data-theme=dark]{
-  --blue:#f272b6;--blue-hover:#ffa3d1;--blue-press:#d6408f;--blue-subtle:#420a2d;--blue-tint:#260519;
-  --red:#ff7367;--red-tint:#2a0703;
-  --g-blue:url("img/gradient-rose-dark.svg");--backdrop-2:#181818;--edge:#f272b633;--glow:#4a0040;
-}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font:400 14px/20px var(--font);color:var(--label-1);background:linear-gradient(var(--backdrop-1),var(--backdrop-2)) fixed;-webkit-font-smoothing:antialiased}

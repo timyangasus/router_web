@@ -27,7 +27,7 @@ const gradOf=t=>t==='blue'&&scheme()!=='blue'?scheme():t; // accent gradient fil
 const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const mark_=(k,v)=>qa(`#themeMenu [data-${k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset[k]===v));
 function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-map-theme',t);mark_('t',t);drawAll();drawDonut()}
-function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-map-color',c);mark_('c',c);ins.o.series[1].tone={rose:'blue',rog:'sec'}[c]||'red';drawAll();drawDonut()} // second line: a hue that stays apart from orange
+function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-map-color',c);mark_('c',c);ins.o.series[1].tone=c==='rog'?'sec':'red';drawAll();drawDonut()} // second line: a hue that stays apart from orange
 $('themeMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)applyTheme(b.dataset.t,true);else applyColor(b.dataset.c,true)};
 
 /* ---------- Popups ---------- */
@@ -80,7 +80,7 @@ function drawPorts(){$('ports').innerHTML=PORTS.map((p,i)=>{const s=portState(p,
 $('ports').onclick=e=>{const b=e.target.closest('[data-port]');if(b)open_('port',+b.dataset.port)};
 
 /* ---------- Clients and bands ---------- */
-const ACCENT={rose:{light:['#FF7367','#D40059 .4','#790071 1'],dark:['#FFB3CA','#E8587C .35','#CA00BD 1']},rog:{light:['#4646FF','#CD010F 1'],dark:['#FF1929','#991019 1']}};
+const ACCENT={rog:{light:['#4646FF','#CD010F 1'],dark:['#FF1929','#991019 1']}};
 const LIN={light:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#0022FF .8','#0D00FF 1'],green:['#C0F50C','#21B293 .35','#16776F .75','#036FAA 1']},dark:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#2240FF 1'],green:['#C0F50C','#99CAC0 .25','#21B293 .5','#0377B5 1']}};
 function drawDonut(){
   const on=clients.filter(c=>c.on&&linked(c)),wd=on.filter(c=>c.link==='有線').length,wl=on.length-wd,R=44,C=2*Math.PI*R,t=wd+wl,both=wd&&wl,gap=both?15:0;let at=0,s='';
