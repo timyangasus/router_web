@@ -23,7 +23,7 @@ const linked=c=>c.link==='有線'||S.bands.find(b=>b[1]===c.link)[2];
 
 /* ---------- Theme ---------- */
 const scheme=()=>D.documentElement.dataset.color;
-const gradOf=t=>scheme()==='rog'?{blue:'rog',green:'rog-green'}[t]||t:t; // chart gradient file of the current colour version
+const gradOf=t=>scheme()==='rog'?{blue:'rog',green:'rog-neutral'}[t]||t:t; // chart gradient file of the current colour version
 const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const mark_=(k,v)=>qa(`#themeMenu [data-${k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset[k]===v));
 function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-map-theme',t);mark_('t',t);drawAll();drawDonut()}
@@ -80,7 +80,7 @@ function drawPorts(){$('ports').innerHTML=PORTS.map((p,i)=>{const s=portState(p,
 $('ports').onclick=e=>{const b=e.target.closest('[data-port]');if(b)open_('port',+b.dataset.port)};
 
 /* ---------- Clients and bands ---------- */
-const ROG={light:{blue:['#4646FF','#CD010F 1'],green:['#1E6429','#1E6429 1']},dark:{blue:['#FF1929','#991019 1'],green:['#30DB5B','#1E6429 1']}};
+const ROG={light:{blue:['#4646FF','#CD010F 1'],green:['#7F7F7F','#333333 1']},dark:{blue:['#FF1929','#991019 1'],green:['#F2F2F2','#7F7F7F 1']}};
 const LIN={light:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#0022FF .8','#0D00FF 1'],green:['#C0F50C','#21B293 .35','#16776F .75','#036FAA 1']},dark:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#2240FF 1'],green:['#C0F50C','#99CAC0 .25','#21B293 .5','#0377B5 1']}};
 function drawDonut(){
   const on=clients.filter(c=>c.on&&linked(c)),wd=on.filter(c=>c.link==='有線').length,wl=on.length-wd,R=44,C=2*Math.PI*R,t=wd+wl,both=wd&&wl,gap=both?15:0;let at=0,s='';
