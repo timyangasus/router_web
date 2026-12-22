@@ -22,11 +22,12 @@ const clients=[
 const linked=c=>c.link==='有線'||S.bands.find(b=>b[1]===c.link)[2];
 
 /* ---------- Theme ---------- */
-const isRose=()=>D.documentElement.dataset.color==='rose';
+const scheme=()=>D.documentElement.dataset.color;
+const gradOf=t=>t==='blue'&&scheme()!=='blue'?scheme():t; // accent gradient file of the current colour version
 const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const mark_=(k,v)=>qa(`#themeMenu [data-${k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset[k]===v));
 function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-map-theme',t);mark_('t',t);drawAll();drawDonut()}
-function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-map-color',c);mark_('c',c);ins.o.series[1].tone=c==='rose'?'blue':'red';drawAll();drawDonut()} // rose: accent line keeps it apart from orange
+function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-map-color',c);mark_('c',c);ins.o.series[1].tone={rose:'blue',rog:'sec'}[c]||'red';drawAll();drawDonut()} // second line: a hue that stays apart from orange
 $('themeMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)applyTheme(b.dataset.t,true);else applyColor(b.dataset.c,true)};
 
 /* ---------- Popups ---------- */
@@ -79,12 +80,12 @@ function drawPorts(){$('ports').innerHTML=PORTS.map((p,i)=>{const s=portState(p,
 $('ports').onclick=e=>{const b=e.target.closest('[data-port]');if(b)open_('port',+b.dataset.port)};
 
 /* ---------- Clients and bands ---------- */
-const ROSE={light:['#FF7367','#D40059 .4','#790071 1'],dark:['#FFB3CA','#E8587C .35','#CA00BD 1']};
+const ACCENT={rose:{light:['#FF7367','#D40059 .4','#790071 1'],dark:['#FFB3CA','#E8587C .35','#CA00BD 1']},rog:{light:['#4646FF','#CD010F 1'],dark:['#FF1929','#991019 1']}};
 const LIN={light:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#0022FF .8','#0D00FF 1'],green:['#C0F50C','#21B293 .35','#16776F .75','#036FAA 1']},dark:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#2240FF 1'],green:['#C0F50C','#99CAC0 .25','#21B293 .5','#0377B5 1']}};
 function drawDonut(){
   const on=clients.filter(c=>c.on&&linked(c)),wd=on.filter(c=>c.link==='有線').length,wl=on.length-wd,R=44,C=2*Math.PI*R,t=wd+wl,both=wd&&wl,gap=both?15:0;let at=0,s='';
   [['blue',wd],['green',wl]].forEach(([k,n])=>{if(!n)return;const L=C*n/t;s+=`<circle cx="52" cy="52" r="${R}" fill="none" stroke="url(#dn${k})" stroke-width="10" stroke-linecap="${both?'round':'butt'}" stroke-dasharray="${L-gap} ${C}" transform="rotate(${(at+gap/2)/C*360-90} 52 52)"/>`;at+=L});
-  const th=D.documentElement.dataset.theme,g={...LIN[th],...(isRose()&&{blue:ROSE[th]})};
+  const th=D.documentElement.dataset.theme,g={...LIN[th],...(ACCENT[scheme()]&&{blue:ACCENT[scheme()][th]})};
   $('donut').innerHTML='<defs>'+['blue','green'].map(k=>`<linearGradient id="dn${k}" x2="0" y2="1">${g[k].map(x=>{const[c,o=0]=x.split(' ');return`<stop offset="${o}" stop-color="${c}"/>`}).join('')}</linearGradient>`).join('')+'</defs>'+(s||'<circle cx="52" cy="52" r="44" fill="none" stroke="var(--track)" stroke-width="10"/>');
   qa('[data-online]').forEach(e=>e.textContent=t);$('nWd').textContent=wd;$('nWl').textContent=wl;
   $('bandRows').innerHTML=S.bands.map(b=>`<div class="kv"><dt>${icon('wifi_on','s16')}${b[1]}${b[2]?'':'（已關閉）'}</dt><dd>${on.filter(c=>c.link===b[1]).length}</dd></div>`).join('');
@@ -154,11 +155,11 @@ function Chart(box,legend,o){
     for(let i=0;i<=k;i++){const yy=B-(B-T)*i/k,a=S0[0],b=S0[1];s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" style="stroke:var(--sep)"/><text x="0" y="${yy+4}">${a.fmt(a.max*i/k)}</text>`;if(o.right>20)s+=`<text x="${R+8}" y="${yy+4}">${b.fmt(b.max*i/k)}</text>`}
     const pts=q=>q.data.map((v,i)=>x(i).toFixed(1)+','+y(v,q).toFixed(1)).join(' ');
     S0.forEach((q,i)=>{const act=i===st.hi,col=`var(--${q.tone})`,id=box.id+i,few=n<=16;
-      if(act||o.both)s+=`<clipPath id="${id}"><polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}"/></clipPath><image href="asus2027/img/gradient-${q.tone==="blue"&&isRose()?"rose":q.tone}${dk}.svg" x="${L}" y="${T}" width="${Math.max(R-L,0)}" height="${Math.max(B-T,0)}" preserveAspectRatio="none" opacity="${act?.25:.1}" clip-path="url(#${id})"/>`;
+      if(act||o.both)s+=`<clipPath id="${id}"><polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}"/></clipPath><image href="asus2027/img/gradient-${gradOf(q.tone)}${dk}.svg" x="${L}" y="${T}" width="${Math.max(R-L,0)}" height="${Math.max(B-T,0)}" preserveAspectRatio="none" opacity="${act?.25:.1}" clip-path="url(#${id})"/>`;
       s+=`<g style="opacity:${act||o.both?1:'var(--line-2)'}"><polyline points="${pts(q)}" fill="none" style="stroke:${col}"/>${few?q.data.map((v,j)=>`<circle cx="${x(j)}" cy="${y(v,q)}" r="${act&&j===at?6:act?4:3}" style="fill:${col};stroke:var(--bg-1)"/>`).join(''):''}</g>`});
     const q=S0[st.hi],v=q.data[at];
     if(n>16)s+=`<circle cx="${x(at)}" cy="${y(v,q)}" r="6" style="fill:var(--${q.tone});stroke:var(--bg-1)"/>`;
-    const t=(q.tip||q.fmt)(v),tw=t.length*6+14,tx=Math.max(L,Math.min(x(at)-tw/2,W-tw)),ty=Math.max(y(v,q)-26,-6),bg={blue:'--blue-subtle',green:'--green-tint',orange:'--orange-tint',red:'--red-tint'}[q.tone];
+    const t=(q.tip||q.fmt)(v),tw=t.length*6+14,tx=Math.max(L,Math.min(x(at)-tw/2,W-tw)),ty=Math.max(y(v,q)-26,-6),bg={blue:'--blue-subtle',green:'--green-tint',orange:'--orange-tint',red:'--red-tint',sec:'--sec-tint'}[q.tone];
     s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="16" rx="4" style="fill:var(${bg})"/><text class="tip" x="${tx+tw/2}" y="${ty+11.5}" text-anchor="middle" style="fill:var(--${q.tone})">${t}</text>`;
     let lab=o.labels();if(lab.length>2&&(R-L)/(lab.length-1)<84)lab=lab.length%2?lab.filter((_,i)=>i%2===0):[lab[0],lab.at(-1)];lab.forEach((l,i)=>s+=`<text x="${L+(R-L)*i/(lab.length-1)}" y="${H-3}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${l}</text>`);
     box.innerHTML=`<svg role="img" aria-label="${S0.map(q=>q.name+' '+(q.tip||q.fmt)(q.data[n-1])).join('，')}">${s}</svg>`;

@@ -1,0 +1,101 @@
+/* ROG gaming colour version: [data-color=rog]. Loaded after ui2027.css and networkmap.css.
+   Source: Figma ROG component sheets (dark row "_ROG", light row "_LIGHT") and the Common layout frames.
+   State rule from the sheets: hover = blue, pressed = red, focus = cyan (dark) / indigo (light).
+   Green and orange status colours are not in the sheets, so they stay on the 2027 values. */
+[data-color=rog]{
+  --label-1:#1a1a1a;--label-2:#4d4d4d;--label-3:#666;--label-4:#999;--on-accent:#f2f2f2;
+  --bg-1:#ededed;--bg-2:#f3f3f3;--bg-3:#ccc;--sep:#ccc;--sep-strong:#7f7f7f;
+  --blue:#cc000e;--blue-hover:#0069a6;--blue-press:#cc000e;--blue-subtle:#f5d9db;--blue-tint:#f8e3e5;
+  --red:#cc000e;--red-tint:#f8e3e5;--sec:#0069a6;--sec-tint:#d9eaf4;--focus:#4545ff;
+  --g-blue:url("img/gradient-rog.svg");--g-bar:linear-gradient(90deg,#4646ff,#cd010f);
+  --page:#f7f7f7;--side:#e7e7e7;--card:#cfcfcf40;--ctl:#999;--ctl-bg:#ffffff33;--knob:#f2f2f2;
+  --imp:linear-gradient(#f2f2f2,#ccc);--imp-h:linear-gradient(#f2f2f2,#99d9ff);--imp-p:linear-gradient(#f2f2f2,#ffc2c8);--basic-h:#00a1ff33;--basic-p:#ff99a433;
+  --edge:transparent;--hi:transparent;--track:#ccc;
+}
+[data-color=rog][data-theme=dark]{
+  --label-1:#f2f2f2;--label-2:#b3b3b3;--label-3:#7f7f7f;--label-4:#666;
+  --bg-1:#1b1b1b;--bg-2:#141212;--bg-3:#333;--sep:#333;--sep-strong:#666;
+  --blue:#ff1929;--blue-hover:#148ac4;--blue-press:#ff1929;--blue-subtle:#3b0f13;--blue-tint:#2a0d10;
+  --red:#ff1929;--red-tint:#2a0d10;--sec:#148ac4;--sec-tint:#08202c;--focus:#00d5ff;
+  --g-blue:url("img/gradient-rog-dark.svg");
+  --page:#101010;--side:#181818;--card:#30303059;--ctl:#666;--ctl-bg:#00000033;--knob:#0f0f0f;
+  --imp:linear-gradient(#4d4d4d,#101010);--imp-h:linear-gradient(#08364c,#080808);--imp-p:linear-gradient(#4d080c,#080808);--basic-h:#08364c33;--basic-p:#4d080c33;
+  --track:#333;
+}
+.t-sec{color:var(--sec)}
+.brand .rog{display:none}
+[data-color=rog] .brand .std{display:none}
+[data-color=rog] .brand .rog{display:block;height:22px;width:42px;background:var(--blue);-webkit-mask:url("img/rog-logo.svg") center/contain no-repeat;mask:url("img/rog-logo.svg") center/contain no-repeat}
+[data-color=rog] body{background:var(--page)}
+[data-color=rog][data-theme=dark] body{background:radial-gradient(circle 792px at 100% 100%,#ff192914,transparent) fixed,var(--page)}
+[data-color=rog] :focus-visible{outline-color:var(--focus)}
+[data-color=rog] :is(button,.btn-secondary,.btn-primary,input:not([type=range]),select,.popup,.card,.badge,.aura,.block,.progress,.progress i,.row,.dialog,.sidebar,.inline-btn::before){border-radius:0}
+
+/* Frame: title bar and full-height side menu */
+[data-color=rog] .titlebar{background:var(--side)}
+[data-color=rog] .sidebar{margin:0;padding:8px 0;gap:0;background:var(--side);box-shadow:none;filter:none}
+[data-color=rog] .menu-item{height:42px;padding:0 12px;gap:12px}
+[data-color=rog] .menu-item[aria-current]{gap:12px;box-shadow:inset 4px 0 #58a5ff;text-shadow:none;background:linear-gradient(90deg,#4646ff,#cd010f)}
+[data-color=rog][data-theme=dark] .menu-item[aria-current]{box-shadow:inset 4px 0 var(--blue);background:linear-gradient(90deg,#ff192938,#ff192900)}
+
+/* Card: 20px cut corner, 35% fill, underline */
+[data-color=rog] .card{background:linear-gradient(225deg,transparent 14.1px,var(--surface,var(--card)) 14.2px);box-shadow:inset 0 -1px var(--sep-strong)}
+[data-color=rog] .card:not(.drawer,.dialog,.toast){filter:none}
+[data-color=rog] :is(.drawer,.dialog,.toast,#insight.full){--surface:var(--bg-1)}
+[data-color=rog] .card.interactive{--tone:var(--sec)}
+[data-color=rog] .card.interactive.is-error{--tone:var(--red)}
+[data-color=rog] .card.interactive::before{inset:0;border:1px solid var(--tone);border-radius:0;background:linear-gradient(225deg,transparent 13.4px,var(--tone) 13.5px 14.8px,transparent 14.9px) border-box;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+[data-color=rog] :is(.drbody .block,.hist button){background:var(--bg-2)}
+[data-color=rog] .popup{border:1px solid var(--ctl)}
+
+/* Buttons: corner brackets; basic = outline, importance = gradient */
+[data-color=rog] :is(.btn-primary,.btn-secondary){position:relative;height:28px;padding:0 16px;border:1px solid var(--ctl);color:var(--label-1);font-weight:400;background:var(--ctl-bg)}
+[data-color=rog] .btn-primary{background:var(--imp)}
+[data-color=rog] .totop{position:fixed}
+[data-color=rog] .btn-primary.icon{width:32px;height:32px;padding:0}
+[data-color=rog] :is(.btn-primary,.btn-secondary):not(:disabled)::after{--l:linear-gradient(currentColor,currentColor);content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:var(--l) 0 0/6px 1px,var(--l) 0 0/1px 6px,var(--l) 100% 0/6px 1px,var(--l) 100% 0/1px 6px,var(--l) 0 100%/6px 1px,var(--l) 0 100%/1px 6px,var(--l) 100% 100%/6px 1px,var(--l) 100% 100%/1px 6px;background-repeat:no-repeat}
+[data-color=rog] :is(.btn-primary,.btn-secondary):disabled{color:var(--label-4)}
+[data-color=rog] .btn-secondary:is([aria-pressed=true],[aria-checked=true]){color:var(--label-1);background:var(--blue-subtle);border-color:var(--blue)}
+[data-color=rog] .btn-secondary:hover:not(:disabled){background:var(--basic-h);border-color:var(--sec)}
+[data-color=rog] .btn-secondary:active:not(:disabled){background:var(--basic-p);border-color:var(--red)}
+[data-color=rog] .btn-primary:hover:not(:disabled){background:var(--imp-h);border-color:var(--sec)}
+[data-color=rog] .btn-primary:active:not(:disabled){background:var(--imp-p);border-color:var(--red)}
+[data-color=rog] .chips .btn-secondary{padding:0 8px}
+[data-color=rog] :is(.icon-btn,.inline-btn):hover:not(:disabled){color:var(--sec)}
+[data-color=rog] :is(.icon-btn,.inline-btn):active:not(:disabled){color:var(--red)}
+[data-color=rog] .link{color:var(--link,var(--label-1));text-decoration:underline;text-underline-offset:3px}
+[data-color=rog] .link:hover{color:var(--sec)}[data-color=rog] .link:active{color:var(--red)}
+
+/* Toggle: square, with ON / OFF text */
+[data-color=rog] .toggle{width:52px;opacity:1;color:var(--label-1);background:none;box-shadow:inset 0 0 0 1px currentColor;font:400 11px/20px var(--font)}
+[data-color=rog] .toggle::before{content:"OFF";position:absolute;top:0;right:6px;color:var(--label-1)}
+[data-color=rog] .toggle i{left:10px;width:12px;height:12px;border-radius:0;background:var(--label-1)}
+[data-color=rog] .toggle[aria-checked=true]{background:currentColor}
+[data-color=rog] .toggle[aria-checked=true]::before{content:"ON";right:auto;left:8px;color:var(--knob)}
+[data-color=rog] .toggle[aria-checked=true] i{left:42px;width:16px;height:16px;background:var(--knob)}
+[data-color=rog] .toggle:hover{color:var(--sec)}[data-color=rog] .toggle:active{color:var(--red)}
+
+/* Tab, text box, slider, selection */
+[data-color=rog] .tabs button{padding:4px 12px 0}
+[data-color=rog] .tabs [aria-selected=true]{color:var(--label-1);background:linear-gradient(90deg,#827fff33,#c95d6433)}
+[data-color=rog] .tabs [aria-selected=true]::after{margin:0 -12px;background:var(--g-bar)}
+[data-color=rog][data-theme=dark] .tabs [aria-selected=true]{background:linear-gradient(#ff192900,#ff192938)}
+[data-color=rog][data-theme=dark] .tabs [aria-selected=true]::after{background:var(--blue)}
+[data-color=rog] .field{background:var(--ctl-bg);box-shadow:inset 0 0 0 1px var(--ctl)}
+[data-color=rog] .field:hover{background:var(--basic-h);box-shadow:inset 0 0 0 1px var(--sec)}
+[data-color=rog] .field:focus{background:var(--bg-1);box-shadow:inset 0 0 0 2px var(--focus)}
+[data-color=rog] input[type=range]:not(.hue){height:3px;border-radius:0;background:var(--track)}
+[data-color=rog] input[type=range]::-webkit-slider-thumb{width:12px;height:16px;border:0;border-radius:0;background:var(--label-1);clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}
+[data-color=rog] input[type=range]::-moz-range-thumb{width:12px;height:16px;border:0;border-radius:0;background:var(--label-1);clip-path:polygon(50% 0,100% 30%,100% 100%,0 100%,0 30%)}
+[data-color=rog] .hue::-webkit-slider-thumb{background:#fff;box-shadow:inset 0 0 0 2px #101010}
+[data-color=rog] .progress{background:var(--track)}
+[data-color=rog] :is(.hist,.themes .opts) [aria-checked=true]{color:var(--label-1);background:var(--blue-subtle);box-shadow:inset 0 0 0 1px var(--blue)}
+[data-color=rog] #modes [aria-checked=true]{box-shadow:inset 0 0 0 1px var(--blue)}
+[data-color=rog] .chart rect{rx:0}
+@media (min-width:1600px){[data-color=rog] body:not(.nav-min) .sidebar{width:248px}}
+@media (prefers-reduced-motion:no-preference){[data-color=rog] :is(.btn-primary,.btn-secondary,.toggle){transition:border-color .15s,color .15s}}
+/* The accent is also the error red here, so neutral information must not use it */
+[data-color=rog] .badge.busy{color:var(--label-2);background:var(--fill-2)}
+[data-color=rog] .ports .globe{color:var(--sec)}
+[data-color=rog] .ports .hl{box-shadow:inset 0 0 0 2px var(--focus)}

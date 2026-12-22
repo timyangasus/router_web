@@ -137,3 +137,5 @@ select.field{flex:none;width:auto}select.field option{background:var(--bg-1);col
 .themes .opts [aria-checked=true]{background:var(--blue-subtle);color:var(--blue);font-weight:600;box-shadow:inset 0 0 0 2px var(--blue)}
 .sw{width:20px;height:20px;border-radius:50%;background:url("img/gradient-blue.svg") 0 0/100% 100%}
 [data-c=rose] .sw{background-image:url("img/gradient-rose.svg")}
+[data-c=rog] .sw{background-image:url("img/gradient-rog-dark.svg")}
+.themes .opts button:last-child:nth-child(odd){grid-column:1/-1}
