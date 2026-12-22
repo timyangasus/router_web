@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · ExpertWiFi EBM68</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&family=Outfit&display=swap">
+<link rel="stylesheet" href="asus2027/ui2027.css?v=1">
+<style>
+.app{height:100vh;display:flex;flex-direction:column}
+.body{flex:1;min-height:0;display:flex}
+main{flex:1;min-width:0;overflow:auto;padding:12px 32px;display:flex;flex-direction:column}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between}
+.page-head .caption{margin-top:4px}
+.overview{flex:1;display:flex;flex-direction:column;gap:12px;padding-top:20px}
+.row1,.row2{display:flex;gap:2px}
+.row1{flex:1 0 auto;min-height:314px}
+.row2{flex:5 0 auto;min-height:218px}
+/* hero */
+.hero{flex:0 1 352px;min-width:320px;padding-right:24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px}
+.donut{position:relative;width:220px;height:220px}
+.donut svg{display:block}
+.donut div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.donut strong{font:600 48px/56px var(--font);color:var(--label-2)}
+.counts{display:flex;width:100%}
+.counts div{flex:1;text-align:center}
+.counts b{display:block;font:700 24px/24px var(--font)}
+.hero .strip{width:100%}
+.wan{flex:336 1 0}
+.wan dl{display:flex;flex-direction:column;gap:12px}
+.side{flex:303 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ports{flex:none}
+.port-list{display:flex}
+.port-list li{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.port-list .name{font:700 12px/16px var(--font);white-space:nowrap}
+.dns{flex:1}
+.dns-list{display:flex;flex-direction:column;gap:12px;overflow:auto;margin:0 -4px;padding:0 4px;flex:1 1 84px}
+.dns-list li{display:flex;align-items:center;gap:8px}
+.dns-list .who{width:72px;flex:none}
+.dns-list .caption{flex:1;white-space:nowrap}
+.dns-list b{font:700 12px/20px var(--font);white-space:nowrap}
+.row2 .card{flex:1 1 0}
+.chart{flex:1;min-height:110px;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart text{font:350 12px var(--font);fill:var(--label-2)}
+.chart text.tip{font:600 10px var(--font)}
+.legend button[aria-pressed=false]{opacity:.55}
+/* assistant */
+.assistant{position:fixed;z-index:30;top:48px;right:12px;bottom:12px;width:360px;max-width:calc(100vw - 24px);filter:drop-shadow(0 4px 12px #0000001a)}
+.log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.composer{display:flex;gap:8px}
+@media (max-width:1180px){
+  .sidebar{width:48px}.menu-item span:last-child{display:none}
+  main{padding:12px 20px}
+}
+@media (max-width:1000px){
+  .row1,.row2{flex-wrap:wrap}
+  .hero{flex:1 1 100%;padding:0}
+  .wan,.side{flex:1 1 300px}
+  .row2 .card{flex:1 1 100%;min-height:218px}
+}
+@media (max-width:640px){
+  .titlebar{padding-left:12px}.status-item:not(button),#langBtn span:last-child,#aiBtn span:last-child{display:none}
+  .sidebar{margin:8px 0 8px 8px}main{padding:12px}
+  .brand{font-size:0;gap:0}.hero{min-width:0}.wan,.side{flex-basis:100%}
+  .row2 .legend{gap:12px}.strip{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand"><img src="asus2027/img/asus-logo.svg" alt="ASUS" width="77" height="16">BUSINESS ExpertWiFi EBM68</div>
+    <div class="tools">
+      <div class="status-item"><span class="dot" id="netDot"></span><span id="netText">Internet</span></div>
+      <button class="status-item" id="aiBtn" aria-expanded="false" aria-controls="assistant"><span class="ic s20" data-i="support"></span><span>AI Assistant</span></button>
+      <div class="anchor">
+        <button class="status-item" id="langBtn" aria-expanded="false"><span class="ic s20" data-i="language"></span><span>English</span></button>
+        <div class="popup" id="langMenu" hidden>
+          <button class="row">English</button><button class="row" disabled>Polski</button><button class="row" disabled>繁體中文</button>
+        </div>
+      </div>
+      <button class="icon-btn" id="rebootBtn" aria-label="Reboot" title="Reboot"><span class="ic s20" data-i="reset"></span></button>
+      <button class="icon-btn" id="logoutBtn" aria-label="Logout" title="Logout"><span class="ic s20" data-i="logout"></span></button>
+    </div>
+  </header>
+  <div class="body">
+    <nav class="sidebar glass" id="nav" aria-label="Main menu"></nav>
+    <main>
+      <div class="page-head">
+        <div><h1 class="h3" id="pageTitle">Dashboard</h1><p class="caption" id="pageCap">System Time <span id="clock">Mon 09:00:00</span></p></div>
+        <div class="tools" id="pageTools">
+          <div class="anchor"><button class="icon-btn" id="addBtn" aria-label="Choose cards" title="Choose cards" aria-expanded="false"><span class="ic s20" data-i="add"></span></button><ul class="popup" id="cardMenu" hidden></ul></div>
+          <div class="anchor"><button class="icon-btn" id="setBtn" aria-label="Dashboard settings" title="Dashboard settings" aria-expanded="false"><span class="ic s20" data-i="setting"></span></button>
+            <div class="popup" id="setMenu" hidden><div class="row"><span id="liveLbl">Live updates</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="liveLbl" id="liveTg"><i></i></button></div><button class="row" id="restore">Show all cards</button></div></div>
+        </div>
+      </div>
+      <div class="overview" id="overview">
+        <div class="row1">
+          <section class="hero" data-card="Clients" aria-label="Clients">
+            <div class="donut"><svg width="220" height="220" viewBox="0 0 220 220" id="donut" aria-hidden="true"></svg><div><strong id="cAll"></strong><span class="caption">Clients</span></div></div>
+            <div class="counts"><div><b id="cAll2"></b><span class="caption">All</span></div><div><b class="t-green" id="cWl"></b><span class="caption">Wireless</span></div><div><b class="t-blue" id="cWd"></b><span class="caption">Wired</span></div></div>
+            <div class="strip" id="bands"></div>
+          </section>
+          <section class="card interactive wan" data-card="Primary WAN" id="wan">
+            <div class="card-head"><span class="ic" data-i="language"></span><h2>Primary WAN</h2><img id="wanIcon" src="asus2027/img/status-success.svg" width="24" height="24" alt=""><button class="inline-btn" data-go="Network" aria-label="Open network settings"><span class="ic s16" data-i="next"></span></button></div>
+            <div class="kv"><span id="wanLbl">Internet connection</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="wanLbl" id="wanTg"><i></i></button></div>
+            <dl>
+              <div class="kv"><dt>Status</dt><dd><span class="badge ok" id="wanSt">Connected</span></dd></div>
+              <div class="kv"><dt>Connection type</dt><dd>Static IP</dd></div>
+              <div class="kv"><dt>IP address</dt><dd data-ip="192.168.2.80"></dd></div>
+              <div class="kv"><dt>Subnet mask</dt><dd data-ip="255.255.255.0"></dd></div>
+              <div class="kv"><dt>Gateway</dt><dd data-ip="192.168.2.1"></dd></div>
+              <div class="kv"><dt>DNS</dt><dd data-ip="192.168.2.1, 8.8.8.8"></dd></div>
+              <div class="kv"><dt>DDNS</dt><dd><button class="link" data-go="Network">GO<span class="ic s16" data-i="next"></span></button></dd></div>
+            </dl>
+          </section>
+          <div class="side">
+            <section class="card interactive ports" data-card="Ethernet Ports">
+              <div class="card-head"><span class="ic" data-i="ethernet"></span><h2>Ethernet Ports</h2><button class="inline-btn" data-go="Network" aria-label="Open port settings"><span class="ic s16" data-i="next"></span></button></div>
+              <ul class="port-list" id="ports"></ul>
+              <div class="legend"><span class="t-green"><span class="dot"></span><span>Connected</span></span><span class="t-orange"><span class="dot"></span><span>Notice</span></span><span class="t-off"><span class="dot"></span><span>Unplugged</span></span></div>
+            </section>
+            <section class="card interactive dns" data-card="DNS Benchmark">
+              <div class="card-head"><span class="ic" data-i="clock"></span><h2>DNS Benchmark</h2><div class="head-actions"><button class="inline-btn" id="dnsRun" aria-label="Run benchmark" title="Run benchmark"><span class="ic s16" data-i="refresh"></span></button><button class="inline-btn" id="dnsAdd" aria-label="Add DNS server" title="Add DNS server"><span class="ic s16" data-i="add"></span></button></div></div>
+              <ul class="dns-list" id="dnsList" aria-live="polite"></ul>
+            </section>
+          </div>
+        </div>
+        <div class="row2">
+          <section class="card interactive" data-card="System Status">
+            <div class="card-head"><span class="ic" data-i="cpu"></span><h2>System Status</h2><div class="legend" id="sysLegend"></div></div>
+            <div class="chart" id="sysChart"></div>
+            <div class="strip"><div><b>CPU :</b> <span id="sCpu"></span></div><div><b>RAM :</b> <span id="sRam"></span></div><div><b>Updated :</b> <span id="sUpd">Just now</span></div></div>
+          </section>
+          <section class="card interactive" data-card="Traffic Monitor">
+            <div class="card-head"><span class="ic" data-i="task_manager"></span><h2>Traffic Monitor</h2><div class="legend" id="trLegend"></div></div>
+            <div class="chart" id="trChart"></div>
+            <div class="strip"><div><b>Used traffic :</b> <span id="tUsed"></span></div><div><b>Wireless :</b> 0 KB</div><div><b>Now :</b> <span id="tNow"></span></div></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<aside class="card assistant" id="assistant" hidden aria-label="AI Assistant">
+  <div class="card-head"><span class="ic" data-i="support"></span><h2>AI Assistant</h2><button class="inline-btn" id="aiClose" aria-label="Close AI Assistant"><span class="ic s16" data-i="close"></span></button></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="composer" id="composer"><input class="field" id="ask" placeholder="Ask about your network" aria-label="Message" autocomplete="off"><button class="btn-primary icon" aria-label="Send"><span class="ic s20" data-i="send"></span></button></form>
+  <p class="caption">Prototype with scripted replies.</p>
+</aside>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+    <h2 class="subtitle" id="dlgT"></h2><p id="dlgP"></p>
+    <div class="progress" id="dlgBar" hidden><i></i></div>
+    <div class="dialog-actions" id="dlgA"><button class="btn-secondary pill" id="dlgNo">Cancel</button><button class="btn-primary" id="dlgYes"></button></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), D=document;
+const iconUrl=n=>`url('${new URL(`asus2027/icons/${n}.svg`,location.href)}')`; // absolute: url() inside a custom property resolves against the stylesheet
+const icon=(n,s='')=>`<span class="ic ${s}" style="--i:${iconUrl(n)}"></span>`;
+D.querySelectorAll('[data-i]').forEach(e=>e.style.setProperty('--i',iconUrl(e.dataset.i)));
+
+/* ---------- Side menu ---------- */
+const NAV=[['Quick Setup','gesture_click'],['Dashboard','dashboard'],['AiMesh','wireless'],['Self-defined Network','layer'],['Network','language'],['VPN','lock'],['QoS','control-settings'],['AiProtection','shield'],['Traffic Analyzer','task_manager'],['Settings','setting']];
+$('nav').innerHTML=NAV.map(([n,i])=>`<button class="menu-item" data-go="${n}" title="${n}">${icon(i)}<span>${n}</span></button>`).join('');
+let sysTime=9*3600, day=1;
+function go(n){
+  D.querySelectorAll('.menu-item').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const home=n==='Dashboard';
+  $('pageTitle').textContent=n; $('overview').hidden=$('pageTools').hidden=!home;
+  $('pageCap').innerHTML=home?'System Time <span id="clock"></span>':'This page is not part of the prototype yet.';
+  if(home){clock();drawAll()}
+}
+D.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function clock(){const c=$('clock');if(!c)return;const p=x=>String(x).padStart(2,'0');c.textContent=`${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]} ${p(sysTime/3600|0)}:${p((sysTime/60|0)%60)}:${p(sysTime%60)}`}
+
+/* ---------- Popups ---------- */
+const pops=[['langBtn','langMenu'],['addBtn','cardMenu'],['setBtn','setMenu']];
+const closePops=x=>pops.forEach(([b,m])=>{if(m!==x){$(m).hidden=true;$(b).setAttribute('aria-expanded',false)}});
+pops.forEach(([b,m])=>$(b).onclick=()=>{closePops(m);$(m).hidden=!$(m).hidden;$(b).setAttribute('aria-expanded',!$(m).hidden)});
+D.addEventListener('click',e=>{if(!e.target.closest('.anchor'))closePops()});
+$('langMenu').firstElementChild.onclick=()=>closePops();
+const flip=t=>{const v=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',v);return v};
+
+/* ---------- Card visibility ---------- */
+const cards=[...D.querySelectorAll('[data-card]')];
+$('cardMenu').innerHTML=cards.map((c,i)=>`<li><span id="cl${i}">${c.dataset.card}</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="cl${i}" data-n="${i}"><i></i></button></li>`).join('');
+function showCard(i,v){
+  cards[i].hidden=!v; D.querySelector(`[data-n="${i}"]`).setAttribute('aria-checked',v);
+  D.querySelectorAll('.side,.row1,.row2').forEach(g=>g.hidden=![...g.querySelectorAll('[data-card]')].some(c=>!c.hidden));
+  drawAll();
+}
+$('cardMenu').onclick=e=>{const t=e.target.closest('.toggle');if(t)showCard(+t.dataset.n,cards[t.dataset.n].hidden)};
+$('restore').onclick=()=>{cards.forEach((c,i)=>showCard(i,true));closePops()};
+let live=true; $('liveTg').onclick=e=>{live=flip(e.currentTarget);$('sUpd').textContent=live?'Just now':'Paused'};
+
+/* ---------- Clients donut ---------- */
+const LIN={blue:['#00E1FF 0','#007CE2 .25','#006AFF .5','#0022FF .8','#0D00FF 1'],green:['#C0F50C 0','#21B293 .35','#16776F .75','#036FAA 1']};
+const lin=(id,k,x2,y2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${LIN[k].map(s=>{const[c,o]=s.split(' ');return`<stop offset="${o}" stop-color="${c}"/>`}).join('')}</linearGradient>`;
+const clients={wired:1,wireless:0,bands:[['2.4 GHz',0],['5 GHz-1',0],['5 GHz-2',0]]};
+function donut(){
+  const {wired:w,wireless:l}=clients,t=w+l,R=100,C=2*Math.PI*R,both=w&&l,gap=both?28:0;
+  let at=0,s='';
+  for(const [k,n] of [['green',l],['blue',w]]){ if(!n)continue; const len=C*n/t;
+    s+=`<circle cx="110" cy="110" r="${R}" fill="none" stroke="url(#dn-${k})" stroke-width="20" stroke-linecap="${both?'round':'butt'}" stroke-dasharray="${Math.max(len-gap,1)} ${C}" transform="rotate(${(at+gap/2)/C*360-90} 110 110)"/>`; at+=len }
+  $('donut').innerHTML=`<defs>${lin('dn-blue','blue',0,1)}${lin('dn-green','green',0,1)}</defs>`+(s||'<circle cx="110" cy="110" r="100" fill="none" stroke="#f5f5f5" stroke-width="20"/>');
+  $('cAll').textContent=$('cAll2').textContent=t;$('cWl').textContent=l;$('cWd').textContent=w;
+  $('bands').innerHTML=clients.bands.map(([n,v])=>`<div><b>${n} :</b> ${v}</div>`).join('');
+}
+
+/* ---------- WAN ---------- */
+let wanOn=true;
+function setWan(v){
+  wanOn=v; $('wanTg').setAttribute('aria-checked',v); $('wan').classList.toggle('is-error',!v);
+  $('wanIcon').src=`asus2027/img/status-${v?'success':'error'}.svg`;
+  $('wanSt').textContent=v?'Connected':'Disconnected'; $('wanSt').className='badge '+(v?'ok':'bad');
+  D.querySelectorAll('[data-ip]').forEach(e=>e.textContent=v?e.dataset.ip:'—');
+  $('netDot').className='dot '+(v?'t-green':'t-red'); $('netText').textContent=v?'Internet':'Internet off';
+  ports();
+}
+$('wanTg').onclick=()=>wanOn?ask2('Turn off the internet connection?','Every device on this network will lose internet access until you turn it back on.','Turn off',()=>setWan(false)):setWan(true);
+
+/* ---------- Ports ---------- */
+function ports(){
+  const P=[['2.5G WAN',wanOn?'green':'orange','ethernet'],['1','off','no-ethernet'],['2','off','no-ethernet'],['3','green','ethernet'],['USB 3.0','off','usb']];
+  const S={green:'Connected',orange:'Notice',off:'Unplugged'};
+  $('ports').innerHTML=P.map(([n,s,i])=>`<li title="${n}: ${S[s]}"><span class="t-${s}">${icon(i)}</span><span class="name">${n}</span><span class="sr">${S[s]}</span></li>`).join('');
+}
+
+/* ---------- DNS benchmark ---------- */
+let dns=[['Cloudflare','1.1.1.1 / 1.0.0.1',0,12],['Google','8.8.8.8 / 8.8.4.4',0,9],['HiNet','168.95.1.1',0,5]];
+const spare=[['Quad9','9.9.9.9',0,18],['OpenDNS','208.67.222.222',0,24]];
+function drawDns(){
+  $('dnsList').innerHTML=dns.map((d,i)=>`<li><span class="who">${d[0]}</span><span class="caption">${d[1]}</span><b>${d[2]===null?'…':d[2]+' ms'}</b><button class="inline-btn" data-del="${i}" aria-label="Remove ${d[0]}">${icon('delete','s16')}</button></li>`).join('');
+  $('dnsAdd').disabled=!spare.length;
+}
+$('dnsList').onclick=e=>{const b=e.target.closest('[data-del]');if(b){const d=dns.splice(+b.dataset.del,1)[0];d[2]=0;spare.push(d);drawDns()}};
+$('dnsAdd').onclick=()=>{if(spare.length){dns.push(spare.shift());drawDns();$('dnsList').scrollTop=1e4}};
+function runDns(done){
+  if($('dnsRun').disabled)return;
+  if(!wanOn){done&&done(null);return}
+  $('dnsRun').disabled=true; dns.forEach(d=>d[2]=null); drawDns();
+  setTimeout(()=>{dns.forEach(d=>d[2]=d[3]+(Math.random()*4|0)); $('dnsRun').disabled=false; drawDns(); done&&done([...dns].sort((a,b)=>a[2]-b[2])[0])},900);
+}
+$('dnsRun').onclick=()=>runDns();
+
+/* ---------- Charts (guide: System Information) ---------- */
+const N=11, TONE={blue:{c:'#006ce1',line:'#006ce1',bg:'#deebff',t:'#006ce1'},green:{c:'#16776f',line:'#16a34a',bg:'#e5f5e6',t:'#008c15'}};
+function Chart(box,legend,o){
+  const st={hi:0,at:N-1};
+  legend.innerHTML=o.series.map((s,i)=>`<button class="t-${s.tone}" data-s="${i}"><span class="dot"></span><span>${s.name}</span></button>`).join('');
+  legend.onclick=e=>{const b=e.target.closest('[data-s]');if(b){st.hi=+b.dataset.s;draw()}};
+  function draw(){
+    const W=box.clientWidth,H=box.clientHeight; if(!W||!H)return;
+    legend.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.hi));
+    const L=o.left,R=W-12,T=14,B=H-24,x=i=>L+(R-L)*i/(N-1),y=v=>B-(B-T)*Math.min(v,o.max)/o.max;
+    const steps=H>190?4:2; let s='';
+    for(let i=0;i<=steps;i++){const v=o.max*i/steps;s+=`<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdcdc"/><text x="0" y="${y(v)+4}">${v}${o.unit}</text>`}
+    o.series.forEach((q,i)=>{if(i===st.hi)return;const c=TONE[q.tone].c;s+=`<g opacity=".2"><polyline points="${q.data.map((v,k)=>x(k)+','+y(v)).join(' ')}" fill="none" stroke="${c}"/>${q.data.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="3" fill="${c}"/>`).join('')}</g>`});
+    const q=o.series[st.hi],t=TONE[q.tone],id=box.id+'clip',pts=q.data.map((v,k)=>x(k)+','+y(v)).join(' ');
+    s+=`<clipPath id="${id}"><polygon points="${x(0)},${B} ${pts} ${x(N-1)},${B}"/></clipPath><image href="asus2027/img/gradient-${q.tone}.svg" x="${L}" y="${T}" width="${R-L}" height="${B-T}" preserveAspectRatio="none" opacity=".25" clip-path="url(#${id})"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="${t.line}"/>`+q.data.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="${k===st.at?6:4}" fill="${t.c}" stroke="#fff"/>`).join('');
+    const tip=q.data[st.at]+o.unit,tw=tip.length*6+12,tx=Math.min(Math.max(x(st.at)-tw/2,L),W-tw),ty=Math.max(y(q.data[st.at])-26,-6);
+    s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="16" rx="4" fill="${t.bg}"/><text class="tip" x="${tx+tw/2}" y="${ty+11.5}" text-anchor="middle" style="fill:${t.t}">${tip}</text>`;
+    for(let k=0;k<N;k+=2){s+=`<text x="${x(k)}" y="${H-4}" text-anchor="${k===N-1?'end':'middle'}" ${k===st.at?`style="font-weight:600;fill:${t.c}"`:''}>${k===N-1?'Now':Math.round(o.span*(1-k/(N-1)))+(k?'':' mins')}</text>`}
+    box.innerHTML=`<svg role="img" aria-label="${o.series.map(q=>q.name+' '+q.data[N-1]+o.unit).join(', ')}">${s}</svg>`;
+  }
+  box.onpointermove=e=>{const r=box.getBoundingClientRect(),k=Math.round((e.clientX-r.left-o.left)/(r.width-12-o.left)*(N-1)),n=Math.min(N-1,Math.max(0,k));if(n!==st.at){st.at=n;draw()}};
+  box.onpointerleave=()=>{st.at=N-1;draw()};
+  new ResizeObserver(draw).observe(box);
+  return{draw,push(v){o.series.forEach((q,i)=>{q.data.push(v[i]);q.data.shift()});draw()}};
+}
+const cpu=[8,14,11,22,16,12,27,18,13,16,12],ram=[46,46,47,48,48,47,49,49,48,48,48],wd=[4,12,8,26,14,9,31,18,11,22,16],wl=Array(N).fill(0);
+const sys=Chart($('sysChart'),$('sysLegend'),{left:44,max:100,unit:'%',span:15,series:[{name:'CPU',tone:'blue',data:cpu},{name:'RAM',tone:'green',data:ram}]});
+const tr=Chart($('trChart'),$('trLegend'),{left:48,max:40,unit:' KB',span:30,series:[{name:'Wired',tone:'green',data:wd},{name:'Wireless',tone:'blue',data:wl}]});
+let used=151;
+function strips(){$('sCpu').textContent=cpu[N-1]+'%';$('sRam').textContent=ram[N-1]+'%';$('tUsed').textContent=used.toFixed(1)+' KB';$('tNow').textContent=wd[N-1]+' KB'}
+function drawAll(){sys.draw();tr.draw()}
+const rnd=(a,b)=>a+Math.random()*(b-a+1)|0;
+setInterval(()=>{sysTime++;if(sysTime>=86400){sysTime=0;day=(day+1)%7}clock()},1000);
+setInterval(()=>{if(!live)return;const k=wanOn?rnd(4,32):0;used+=k/10;sys.push([rnd(8,28),rnd(46,50)]);tr.push([k,0]);strips()},4000);
+
+/* ---------- Dialog ---------- */
+let yes=null,back=null;
+function ask2(t,p,label,fn){back=D.activeElement;$('dlgT').textContent=t;$('dlgP').textContent=p;$('dlgYes').textContent=label;$('dlgBar').hidden=true;$('dlgA').hidden=false;$('overlay').hidden=false;yes=fn;$('dlgNo').focus()}
+function closeDlg(){$('overlay').hidden=true;back&&back.focus()}
+$('dlgNo').onclick=closeDlg;
+$('dlgYes').onclick=()=>{const f=yes;if(f()!==false)closeDlg()};
+D.addEventListener('keydown',e=>{
+  if($('overlay').hidden){if(e.key==='Escape'){closePops();if(!$('assistant').hidden)toggleAi(false)}return}
+  if($('dlgA').hidden){if(e.key==='Tab')e.preventDefault();return}
+  if(e.key==='Escape'&&!$('dlgNo').hidden)closeDlg();
+  if(e.key==='Tab'){e.preventDefault();($('dlgNo').hidden||D.activeElement===$('dlgNo')?$('dlgYes'):$('dlgNo')).focus()}
+});
+function reboot(){ask2('Reboot the router?','All devices will be disconnected for about 2 minutes.','Reboot',()=>{
+  $('dlgT').textContent='Rebooting';$('dlgP').textContent='Keep the router plugged in. The dashboard returns when it is ready.';$('dlgA').hidden=true;$('dlgBar').hidden=false;
+  let n=0;const bar=$('dlgBar').firstElementChild;bar.style.width=0;
+  const t=setInterval(()=>{n+=10;bar.style.width=n+'%';if(n>=100){clearInterval(t);setTimeout(()=>{closeDlg();if(!$('assistant').hidden)say('in','The router is back online.')},350)}},300);
+  return false})}
+$('rebootBtn').onclick=reboot;
+$('logoutBtn').onclick=()=>ask2('Log out?','You will need to sign in again to manage this router.','Log out',()=>{$('dlgT').textContent='You are logged out';$('dlgP').textContent='This prototype has no sign-in page.';$('dlgNo').hidden=true;$('dlgYes').textContent='Back to dashboard';yes=()=>{$('dlgNo').hidden=false};$('dlgYes').focus();return false});
+
+/* ---------- AI assistant ---------- */
+const CH={
+  'Check my network':()=>{const a=[wanOn?'Internet is connected with a static IP.':'Internet is turned off. Turn it on in Primary WAN.',`${clients.wired+clients.wireless} client is online, on a cable.`,`CPU is at ${cpu[N-1]}% and RAM at ${ram[N-1]}%.`,wanOn?'Nothing needs your attention.':''];say('in',a.join(' '))},
+  'Find the fastest DNS':()=>runDns(b=>say('in',!wanOn?'Turn on the internet connection first, then I can test DNS servers.':b?`${b[0]} is fastest at ${b[2]} ms. The results are in DNS Benchmark.`:'There are no DNS servers to test. Add one in DNS Benchmark.')),
+  'How much data was used?':()=>say('in',`${used.toFixed(1)} KB so far, all of it wired.`),
+  'Reboot the router':()=>{say('in','Please confirm the reboot. All devices will be disconnected for about 2 minutes.');reboot()}
+};
+$('chips').innerHTML=Object.keys(CH).map(c=>`<button class="btn-secondary pill">${c}</button>`).join('');
+function say(k,t){const b=D.createElement('div');b.className='bubble '+k;b.textContent=t;$('log').append(b);$('log').scrollTop=1e5}
+function send(t){say('out',t);const q=t.toLowerCase();
+  const k=CH[t]?t:/dns/.test(q)?'Find the fastest DNS':/reboot|restart/.test(q)?'Reboot the router':/data|traffic|usage/.test(q)?'How much data was used?':/check|status|slow|internet|network|cpu|ram/.test(q)?'Check my network':null;
+  setTimeout(()=>k?CH[k]():say('in','I can check your network, find the fastest DNS, show data usage or reboot the router.'),450)}
+$('chips').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)};
+$('composer').onsubmit=e=>{e.preventDefault();const v=$('ask').value.trim();if(v){$('ask').value='';send(v)}};
+function toggleAi(v){$('assistant').hidden=!v;$('aiBtn').setAttribute('aria-expanded',v);if(v){if(!$('log').children.length)say('in','Hi. Ask me about this router, or pick a question below.');$('ask').focus()}else $('aiBtn').focus()}
+$('aiBtn').onclick=()=>toggleAi($('assistant').hidden);$('aiClose').onclick=()=>toggleAi(false);
+
+donut();setWan(true);drawDns();strips();go('Dashboard');
+</script>
+</body>
+</html>
