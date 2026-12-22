@@ -22,26 +22,15 @@ const clients=[
 const linked=c=>c.link==='有線'||S.bands.find(b=>b[1]===c.link)[2];
 
 /* ---------- Theme ---------- */
-function applyTheme(t,save){
-  D.documentElement.dataset.theme=t;const dk=t==='dark';
-  if(save)try{localStorage.setItem('rw-theme',t)}catch(e){}
-  setIcon($('themeIc'),dk?'screen-brightness':'sleeping');
-  $('themeBtn').title=dk?'切換為淺色主題':'切換為深色主題';$('themeBtn').setAttribute('aria-label',$('themeBtn').title);
-  setSw($('darkTg'),dk);drawAll();drawDonut();
-}
-function applyColor(c,save){
-  D.documentElement.dataset.color=c;if(save)try{localStorage.setItem('rw-color',c)}catch(e){}
-  qa('.swatches button').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c));ins.o.series[1].tone=c==='rose'?'blue':'red';drawAll();drawDonut();
-}
 const isRose=()=>D.documentElement.dataset.color==='rose';
-const swatches=()=>`<span class="swatches" role="radiogroup" aria-label="配色">${[['blue','標準藍'],['rose','紅紫']].map(([c,n])=>`<button type="button" role="radio" data-c="${c}" title="${n}" aria-label="${n}" aria-checked="${(D.documentElement.dataset.color==='rose')===(c==='rose')}"></button>`).join('')}</span>`;
-D.addEventListener('click',e=>{const b=e.target.closest('.swatches [data-c]');if(b)applyColor(b.dataset.c,true)});
-$('colorRow').innerHTML='<span>配色</span>'+swatches();
-const flipTheme=()=>applyTheme(D.documentElement.dataset.theme==='dark'?'light':'dark',true);
-$('themeBtn').onclick=$('darkTg').onclick=flipTheme;
+const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const mark_=(k,v)=>qa(`#themeMenu [data-${k}]`).forEach(b=>b.setAttribute('aria-checked',b.dataset[k]===v));
+function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-map-theme',t);mark_('t',t);drawAll();drawDonut()}
+function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-map-color',c);mark_('c',c);ins.o.series[1].tone=c==='rose'?'blue':'red';drawAll();drawDonut()} // rose: accent line keeps it apart from orange
+$('themeMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)applyTheme(b.dataset.t,true);else applyColor(b.dataset.c,true)};
 
 /* ---------- Popups ---------- */
-const pops=[['setBtn','setMenu'],['addBtn','cardMenu'],['dataBtn','dataMenu'],['helpBtn','helpPop'],['moreBtn','moreMenu']];
+const pops=[['themeBtn','themeMenu'],['setBtn','setMenu'],['addBtn','cardMenu'],['dataBtn','dataMenu'],['helpBtn','helpPop'],['moreBtn','moreMenu']];
 const closePops=x=>pops.forEach(([b,m])=>{if(m!==x){$(m).hidden=true;$(b).setAttribute('aria-expanded',false)}});
 pops.forEach(([b,m])=>{$(b).onclick=()=>{closePops(m);$(m).hidden=!$(m).hidden;$(b).setAttribute('aria-expanded',!$(m).hidden)};$(m).addEventListener('click',e=>{if(e.target.closest('button.row'))closePops()})});
 D.addEventListener('click',e=>{if(!e.target.closest('.anchor')){closePops();$('results').hidden=true}});
@@ -251,7 +240,7 @@ const VIEWS={
   protect:['AiProtection 智慧安全防護','shield',()=>block(opt('封鎖惡意網站','ap1'),opt('雙向 IPS','ap2'),opt('偵測並封鎖受感染裝置','ap3'))+pri('掃描安全性','scan')],
   parent:['家長電腦控制程式','member',()=>cap('暫停後，該裝置無法上網，直到你重新開啟。')+block(...clients.map((c,i)=>tg(icon(c.i,'s20')+esc(c.n),c.on,`data-cl="${i}"`)))],
   game:['電競加速','game',()=>block(opt('啟用電競加速','boostOn'),sel('加速裝置','boost',clients.map(c=>c.n)))+cap('加速裝置的封包會優先傳送。')],
-  settings:['設定','setting',()=>block(tg('深色主題',D.documentElement.dataset.theme==='dark','data-dark'),kv('配色',swatches()),opt('自動更新韌體','upd'),opt('機身指示燈','led'))+act('重新啟動','reboot')],
+  settings:['設定','setting',()=>block(opt('自動更新韌體','upd'),opt('機身指示燈','led'))+act('重新啟動','reboot')],
   wan:['主要 WAN','language',()=>block(tg('網際網路連線',S.wan,'data-wn'))+block(...WANROWS.map(r=>kv(r[1],S.wan||r[3]?r[2]:'—')))+act('執行網路診斷','diag')],
   ddns:['DDNS','language',()=>cap('用固定網址連回家中網路，不必記 IP 位址。')+block(kv('狀態',S.ddns?'<span class="badge ok">已啟用</span>':'<span class="badge off">未設定</span>'),kv('主機名稱',S.ddns?esc(S.ddns)+'.asuscomm.com':'—'))+pri(S.ddns?'變更主機名稱':'設定 DDNS','ddns')],
   usb:['USB 3.0','usb',()=>block(kv('裝置名稱','Kingston HyperX Savage'),kv('磁碟標籤',esc(S.label)),kv('可用容量',S.usb?'55.33 GB':'—'),kv('總容量','58.62 GB'))+(S.usb?act('編輯磁碟標籤','usbEdit'):'')+act(S.usb?'安全移除':'重新掛載','usbEject')],
@@ -285,7 +274,7 @@ $('drB').onclick=e=>{
   const t=e.target.closest('.toggle');if(!t)return;const d=t.dataset,v=t.getAttribute('aria-checked')!=='true';
   if(d.opt){S.opt[d.opt]=v;setSw(t,v);toast(`${t.getAttribute('aria-label')}已${v?'開啟':'關閉'}`)}
   else if(d.cl){const c=clients[d.cl];c.on=v;setSw(t,v);drawClients();toast(v?`${c.n} 可以上網`:`${c.n} 已暫停上網`)}
-  else if(d.bd)setBand(+d.bd,v,again);else if('mlo2'in d){setMlo(v);setSw(t,v)}else if('wn'in d)setWan(v,again);else if('dark'in d){flipTheme();setSw(t,v)}
+  else if(d.bd)setBand(+d.bd,v,again);else if('mlo2'in d){setMlo(v);setSw(t,v)}else if('wn'in d)setWan(v,again);
 };
 $('drB').onchange=e=>{const k=e.target.dataset.sel;if(k){S.opt[k]=e.target.value;toast('已儲存')}};
 

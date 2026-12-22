@@ -127,10 +127,13 @@ select.field{flex:none;width:auto}select.field option{background:var(--bg-1);col
 @media (min-width:1101px){.topo{position:sticky;top:8px}}
 .ports .nb{white-space:nowrap;display:inline-block}
 #usbBody{display:flex;flex-direction:column;gap:12px}
-.swatches{display:flex;gap:8px}
-.swatches button{width:24px;height:24px;border-radius:50%;border:3px solid var(--bg-1);background-size:100% 100%;background-origin:border-box}
-.swatches button[aria-checked=true]{box-shadow:0 0 0 2px var(--blue)}
-.swatches [data-c=blue]{background-image:url("img/gradient-blue.svg")}.swatches [data-c=rose]{background-image:url("img/gradient-rose.svg")}
 .rows button>span,.rows b{white-space:nowrap}
 @media (max-width:1599px){.rows.two{flex-direction:column;gap:0}}
 @media (max-width:700px){.map{--card-pad:16px}.grid{--card-gap:12px}.hist{grid-template-columns:minmax(0,1fr)}}
+.themes{padding:12px;width:248px}
+.themes .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}.themes .opts:last-child{margin-bottom:0}
+.themes .opts button{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--fill-2)}
+.themes .opts button:hover{background:var(--fill-3)}.themes .opts button:active{background:var(--fill-2)}
+.themes .opts [aria-checked=true]{background:var(--blue-subtle);color:var(--blue);font-weight:600;box-shadow:inset 0 0 0 2px var(--blue)}
+.sw{width:20px;height:20px;border-radius:50%;background:url("img/gradient-blue.svg") 0 0/100% 100%}
+[data-c=rose] .sw{background-image:url("img/gradient-rose.svg")}
