@@ -42,9 +42,12 @@
 [data-color=rog] .card{background:linear-gradient(225deg,transparent 14.1px,var(--surface,var(--card)) 14.2px);box-shadow:inset 0 -1px var(--sep-strong)}
 [data-color=rog] .card:not(.drawer,.dialog,.toast){filter:none}
 [data-color=rog] :is(.drawer,.dialog,.toast,#insight.full){--surface:var(--bg-1)}
-[data-color=rog] .card.interactive{--tone:var(--sec)}
-[data-color=rog] .card.interactive.is-error{--tone:var(--red)}
-[data-color=rog] .card.interactive::before{inset:0;border:1px solid var(--tone);border-radius:0;background:linear-gradient(225deg,transparent 13.4px,var(--tone) 13.5px 14.8px,transparent 14.9px) border-box;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%)}
+/* Hover frame: brushed-metal white to grey, cut to a 1.5px ring that follows the corner. Errors stay solid red. */
+[data-color=rog] .card.interactive{--tone:linear-gradient(135deg,#a6a6a6,#e0e0e0 28%,#7f7f7f 58%,#bfbfbf 80%,#666)}
+[data-color=rog][data-theme=dark] .card.interactive{--tone:linear-gradient(135deg,#fff,#a6a6a6 28%,#4d4d4d 58%,#8c8c8c 80%,#e6e6e6)}
+[data-color=rog] .card.interactive.is-error{--tone:linear-gradient(var(--red),var(--red))}
+[data-color=rog] .card.interactive::before{--w:1.5px;inset:0;border:0;border-radius:0;background:var(--tone);transition:opacity .25s ease;
+  clip-path:polygon(evenodd,0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%,0 0,var(--w) var(--w),var(--w) calc(100% - var(--w)),calc(100% - var(--w)) calc(100% - var(--w)),calc(100% - var(--w)) 20.6px,calc(100% - 20.6px) var(--w),var(--w) var(--w))}
 [data-color=rog] :is(.drbody .block,.hist button){background:var(--bg-2)}
 [data-color=rog] .popup{border:1px solid var(--ctl)}
 
