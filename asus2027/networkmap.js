@@ -29,6 +29,14 @@ function applyTheme(t,save){
   $('themeBtn').title=dk?'切換為淺色主題':'切換為深色主題';$('themeBtn').setAttribute('aria-label',$('themeBtn').title);
   setSw($('darkTg'),dk);drawAll();drawDonut();
 }
+function applyColor(c,save){
+  D.documentElement.dataset.color=c;if(save)try{localStorage.setItem('rw-color',c)}catch(e){}
+  qa('.swatches button').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c));ins.o.series[1].tone=c==='rose'?'blue':'red';drawAll();drawDonut();
+}
+const isRose=()=>D.documentElement.dataset.color==='rose';
+const swatches=()=>`<span class="swatches" role="radiogroup" aria-label="配色">${[['blue','標準藍'],['rose','紅紫']].map(([c,n])=>`<button type="button" role="radio" data-c="${c}" title="${n}" aria-label="${n}" aria-checked="${(D.documentElement.dataset.color==='rose')===(c==='rose')}"></button>`).join('')}</span>`;
+D.addEventListener('click',e=>{const b=e.target.closest('.swatches [data-c]');if(b)applyColor(b.dataset.c,true)});
+$('colorRow').innerHTML='<span>配色</span>'+swatches();
 const flipTheme=()=>applyTheme(D.documentElement.dataset.theme==='dark'?'light':'dark',true);
 $('themeBtn').onclick=$('darkTg').onclick=flipTheme;
 
@@ -82,11 +90,12 @@ function drawPorts(){$('ports').innerHTML=PORTS.map((p,i)=>{const s=portState(p,
 $('ports').onclick=e=>{const b=e.target.closest('[data-port]');if(b)open_('port',+b.dataset.port)};
 
 /* ---------- Clients and bands ---------- */
+const ROSE={light:['#FF7367','#D40059 .4','#790071 1'],dark:['#FFB3CA','#E8587C .35','#CA00BD 1']};
 const LIN={light:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#0022FF .8','#0D00FF 1'],green:['#C0F50C','#21B293 .35','#16776F .75','#036FAA 1']},dark:{blue:['#00E1FF','#007CE2 .25','#006AFF .5','#2240FF 1'],green:['#C0F50C','#99CAC0 .25','#21B293 .5','#0377B5 1']}};
 function drawDonut(){
   const on=clients.filter(c=>c.on&&linked(c)),wd=on.filter(c=>c.link==='有線').length,wl=on.length-wd,R=44,C=2*Math.PI*R,t=wd+wl,both=wd&&wl,gap=both?15:0;let at=0,s='';
   [['blue',wd],['green',wl]].forEach(([k,n])=>{if(!n)return;const L=C*n/t;s+=`<circle cx="52" cy="52" r="${R}" fill="none" stroke="url(#dn${k})" stroke-width="10" stroke-linecap="${both?'round':'butt'}" stroke-dasharray="${L-gap} ${C}" transform="rotate(${(at+gap/2)/C*360-90} 52 52)"/>`;at+=L});
-  const g=LIN[D.documentElement.dataset.theme];
+  const th=D.documentElement.dataset.theme,g={...LIN[th],...(isRose()&&{blue:ROSE[th]})};
   $('donut').innerHTML='<defs>'+['blue','green'].map(k=>`<linearGradient id="dn${k}" x2="0" y2="1">${g[k].map(x=>{const[c,o=0]=x.split(' ');return`<stop offset="${o}" stop-color="${c}"/>`}).join('')}</linearGradient>`).join('')+'</defs>'+(s||'<circle cx="52" cy="52" r="44" fill="none" stroke="var(--track)" stroke-width="10"/>');
   qa('[data-online]').forEach(e=>e.textContent=t);$('nWd').textContent=wd;$('nWl').textContent=wl;
   $('bandRows').innerHTML=S.bands.map(b=>`<div class="kv"><dt>${icon('wifi_on','s16')}${b[1]}${b[2]?'':'（已關閉）'}</dt><dd>${on.filter(c=>c.link===b[1]).length}</dd></div>`).join('');
@@ -156,13 +165,13 @@ function Chart(box,legend,o){
     for(let i=0;i<=k;i++){const yy=B-(B-T)*i/k,a=S0[0],b=S0[1];s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" style="stroke:var(--sep)"/><text x="0" y="${yy+4}">${a.fmt(a.max*i/k)}</text>`;if(o.right>20)s+=`<text x="${R+8}" y="${yy+4}">${b.fmt(b.max*i/k)}</text>`}
     const pts=q=>q.data.map((v,i)=>x(i).toFixed(1)+','+y(v,q).toFixed(1)).join(' ');
     S0.forEach((q,i)=>{const act=i===st.hi,col=`var(--${q.tone})`,id=box.id+i,few=n<=16;
-      if(act||o.both)s+=`<clipPath id="${id}"><polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}"/></clipPath><image href="asus2027/img/gradient-${q.tone}${dk}.svg" x="${L}" y="${T}" width="${Math.max(R-L,0)}" height="${Math.max(B-T,0)}" preserveAspectRatio="none" opacity="${act?.25:.1}" clip-path="url(#${id})"/>`;
+      if(act||o.both)s+=`<clipPath id="${id}"><polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}"/></clipPath><image href="asus2027/img/gradient-${q.tone==="blue"&&isRose()?"rose":q.tone}${dk}.svg" x="${L}" y="${T}" width="${Math.max(R-L,0)}" height="${Math.max(B-T,0)}" preserveAspectRatio="none" opacity="${act?.25:.1}" clip-path="url(#${id})"/>`;
       s+=`<g style="opacity:${act||o.both?1:'var(--line-2)'}"><polyline points="${pts(q)}" fill="none" style="stroke:${col}"/>${few?q.data.map((v,j)=>`<circle cx="${x(j)}" cy="${y(v,q)}" r="${act&&j===at?6:act?4:3}" style="fill:${col};stroke:var(--bg-1)"/>`).join(''):''}</g>`});
     const q=S0[st.hi],v=q.data[at];
     if(n>16)s+=`<circle cx="${x(at)}" cy="${y(v,q)}" r="6" style="fill:var(--${q.tone});stroke:var(--bg-1)"/>`;
     const t=(q.tip||q.fmt)(v),tw=t.length*6+14,tx=Math.max(L,Math.min(x(at)-tw/2,W-tw)),ty=Math.max(y(v,q)-26,-6),bg={blue:'--blue-subtle',green:'--green-tint',orange:'--orange-tint',red:'--red-tint'}[q.tone];
     s+=`<rect x="${tx}" y="${ty}" width="${tw}" height="16" rx="4" style="fill:var(${bg})"/><text class="tip" x="${tx+tw/2}" y="${ty+11.5}" text-anchor="middle" style="fill:var(--${q.tone})">${t}</text>`;
-    const lab=o.labels();lab.forEach((l,i)=>s+=`<text x="${L+(R-L)*i/(lab.length-1)}" y="${H-3}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${l}</text>`);
+    let lab=o.labels();if(lab.length>2&&(R-L)/(lab.length-1)<84)lab=lab.length%2?lab.filter((_,i)=>i%2===0):[lab[0],lab.at(-1)];lab.forEach((l,i)=>s+=`<text x="${L+(R-L)*i/(lab.length-1)}" y="${H-3}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${l}</text>`);
     box.innerHTML=`<svg role="img" aria-label="${S0.map(q=>q.name+' '+(q.tip||q.fmt)(q.data[n-1])).join('，')}">${s}</svg>`;
   }
   box.onpointermove=e=>{const r=box.getBoundingClientRect(),n=o.series[0].data.length,k=Math.round((e.clientX-r.left-o.left)/(r.width-(o.right||8)-o.left)*(n-1)),v=Math.max(0,Math.min(n-1,k));if(v!==st.at){st.at=v;draw()}};
@@ -242,7 +251,7 @@ const VIEWS={
   protect:['AiProtection 智慧安全防護','shield',()=>block(opt('封鎖惡意網站','ap1'),opt('雙向 IPS','ap2'),opt('偵測並封鎖受感染裝置','ap3'))+pri('掃描安全性','scan')],
   parent:['家長電腦控制程式','member',()=>cap('暫停後，該裝置無法上網，直到你重新開啟。')+block(...clients.map((c,i)=>tg(icon(c.i,'s20')+esc(c.n),c.on,`data-cl="${i}"`)))],
   game:['電競加速','game',()=>block(opt('啟用電競加速','boostOn'),sel('加速裝置','boost',clients.map(c=>c.n)))+cap('加速裝置的封包會優先傳送。')],
-  settings:['設定','setting',()=>block(tg('深色主題',D.documentElement.dataset.theme==='dark','data-dark'),opt('自動更新韌體','upd'),opt('機身指示燈','led'))+act('重新啟動','reboot')],
+  settings:['設定','setting',()=>block(tg('深色主題',D.documentElement.dataset.theme==='dark','data-dark'),kv('配色',swatches()),opt('自動更新韌體','upd'),opt('機身指示燈','led'))+act('重新啟動','reboot')],
   wan:['主要 WAN','language',()=>block(tg('網際網路連線',S.wan,'data-wn'))+block(...WANROWS.map(r=>kv(r[1],S.wan||r[3]?r[2]:'—')))+act('執行網路診斷','diag')],
   ddns:['DDNS','language',()=>cap('用固定網址連回家中網路，不必記 IP 位址。')+block(kv('狀態',S.ddns?'<span class="badge ok">已啟用</span>':'<span class="badge off">未設定</span>'),kv('主機名稱',S.ddns?esc(S.ddns)+'.asuscomm.com':'—'))+pri(S.ddns?'變更主機名稱':'設定 DDNS','ddns')],
   usb:['USB 3.0','usb',()=>block(kv('裝置名稱','Kingston HyperX Savage'),kv('磁碟標籤',esc(S.label)),kv('可用容量',S.usb?'55.33 GB':'—'),kv('總容量','58.62 GB'))+(S.usb?act('編輯磁碟標籤','usbEdit'):'')+act(S.usb?'安全移除':'重新掛載','usbEject')],
@@ -298,4 +307,4 @@ $('menuBtn').onclick=()=>{const m=D.body.classList.toggle('nav-min');$('menuBtn'
 $('main').onscroll=()=>$('toTop').hidden=$('main').scrollTop<300;
 $('toTop').onclick=()=>$('main').scrollTop=0;
 
-drawClients();drawWan();drawDns();drawUsb();drawAura();full(false);drawIns();clock();stamp();mark('map');applyTheme(D.documentElement.dataset.theme);
+drawClients();drawWan();drawDns();drawUsb();drawAura();full(false);drawIns();clock();stamp();mark('map');applyTheme(D.documentElement.dataset.theme);applyColor(D.documentElement.dataset.color);

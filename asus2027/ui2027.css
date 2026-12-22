@@ -11,6 +11,8 @@
   --g-orange:url("img/gradient-orange.svg");
   --backdrop-1:#fff;--backdrop-2:#f3f8ff;--glass-1:#ffffffa6;--glass-2:#ffffffd9;
   --shadow:#0000000d;--flyout:#00000033;--edge:#006ce133;--track:#f5f5f5;--line-2:.2;
+  --hi:#deebff;--glow:#003a7a;--card-gap:16px;--card-pad:20px;--hover-out:4px;
+  --g-bar:linear-gradient(-90deg,#84f1ee,#2897fb 25%,#006ce1 50%,#4f3eff 75%,#314be5);
   --font:"Segoe UI","Noto Sans","Noto Sans TC","Microsoft JhengHei",sans-serif;
 }
 /* Dark mode: values from Style > 3. Color Scheme (Dark) and the *_DK gradient styles */
@@ -25,6 +27,19 @@
   --g-blue:url("img/gradient-blue-dark.svg");--g-green:url("img/gradient-green-dark.svg");--g-red:url("img/gradient-red-dark.svg");--g-orange:url("img/gradient-orange-dark.svg");
   --backdrop-1:#181818;--backdrop-2:#181818;--glass-1:#262626a6;--glass-2:#262626d9;
   --shadow:#ffffff0d;--edge:#4c90ef33;--track:#4d4d4d;--line-2:.4;
+}
+/* Red-purple colour version. Gradient stops come from the guide's Gradient/Red styles; the solid accent is their midpoint.
+   Error red moves to #CB1100 so that it stays apart from the accent. */
+[data-color=rose]{
+  --blue:#a70065;--blue-hover:#850057;--blue-press:#5f0046;--blue-subtle:#fbe1f0;--blue-tint:#fdf3f9;
+  --red:#cb1100;--red-tint:#fff4f2;
+  --g-blue:url("img/gradient-rose.svg");--backdrop-2:#fdf3f9;--edge:#a7006533;--hi:#fbe1f0;--glow:#4a0040;
+  --g-bar:linear-gradient(-90deg,#ffb3ca,#ff7367 25%,#d40059 55%,#790071);
+}
+[data-color=rose][data-theme=dark]{
+  --blue:#f272b6;--blue-hover:#ffa3d1;--blue-press:#d6408f;--blue-subtle:#420a2d;--blue-tint:#260519;
+  --red:#ff7367;--red-tint:#2a0703;
+  --g-blue:url("img/gradient-rose-dark.svg");--backdrop-2:#181818;--edge:#f272b633;--glow:#4a0040;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -66,9 +81,9 @@ button.status-item:active,.icon-btn:active{background:var(--fill-1)}
 .inline-btn:disabled::before{background:none}
 
 /* Card */
-.card{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:var(--bg-1);box-shadow:inset 0 .25px 1px #deebff;filter:drop-shadow(0 1px 1px var(--edge));min-width:0}
+.card{position:relative;display:flex;flex-direction:column;gap:16px;padding:var(--card-pad);border-radius:12px;background:var(--bg-1);box-shadow:inset 0 .25px 1px var(--hi);filter:drop-shadow(0 1px 1px var(--edge));min-width:0}
 .card>*{position:relative}
-.card.interactive::before{content:"";position:absolute;inset:-8px;border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--bg-1),var(--bg-1)) padding-box,var(--tone,var(--g-blue)) 0 0/100% 100% border-box;opacity:0;pointer-events:none;transition:opacity .15s}
+.card.interactive::before{content:"";position:absolute;inset:calc(var(--hover-out)*-1);border:2px solid transparent;border-radius:12px;background:linear-gradient(var(--bg-1),var(--bg-1)) padding-box,var(--tone,var(--g-blue)) 0 0/100% 100% border-box;opacity:0;pointer-events:none;transition:opacity .15s}
 .card.interactive:hover,.card.interactive:focus-within{z-index:2}
 .card.interactive:hover::before,.card.interactive.is-error::before{opacity:1}
 .card.interactive:hover{filter:drop-shadow(0 4px 2px var(--shadow))}
@@ -79,14 +94,14 @@ button.status-item:active,.icon-btn:active{background:var(--fill-1)}
 .card-head>.ic{color:var(--label-2)}
 .card-head img{display:block}
 .head-actions{display:flex;align-items:center;gap:12px}
-.glass{background:radial-gradient(circle,var(--glass-1),var(--glass-2));box-shadow:0 1px 2px var(--edge),inset 0 .25px 1px #deebff}
+.glass{background:radial-gradient(circle,var(--glass-1),var(--glass-2));box-shadow:0 1px 2px var(--edge),inset 0 .25px 1px var(--hi)}
 
 /* Side menu item */
 .sidebar{flex:none;width:200px;margin:12px;padding:4px;border-radius:12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
 .menu-item{flex:none;width:100%;height:40px;display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;color:var(--label-2);text-align:left;white-space:nowrap}
 .menu-item:hover{background:var(--fill-2)}
 .menu-item:active{background:var(--fill-1)}
-.menu-item[aria-current]{gap:6px;color:var(--on-accent);background:var(--g-blue) 0 0/100% 100%;box-shadow:0 0 2px #ffffffcc;text-shadow:0 0 6px #003a7a}
+.menu-item[aria-current]{gap:6px;color:var(--on-accent);background:var(--g-blue) 0 0/100% 100%;box-shadow:0 0 2px #ffffffcc;text-shadow:0 0 6px var(--glow)}
 
 /* Buttons */
 .btn-primary{height:24px;padding:0 20px;border-radius:20px;color:var(--on-accent);font:600 12px/16px var(--font);background:var(--g-blue) 0 0/100% 100%;white-space:nowrap}
@@ -117,7 +132,7 @@ button.status-item:active,.icon-btn:active{background:var(--fill-1)}
 .badge.off{color:var(--label-2);background:var(--fill-4)}
 .badge.bad{color:var(--red);background:var(--red-tint)}
 .progress{height:4px;border-radius:4px;background:var(--blue-subtle);overflow:hidden}
-.progress i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(-90deg,#84f1ee,#2897fb 25%,#006ce1 50%,#4f3eff 75%,#314be5);transition:width .3s linear}
+.progress i{display:block;height:100%;width:0;border-radius:4px;background:var(--g-bar);transition:width .3s linear}
 .strip{display:flex;height:24px;align-items:center;border-radius:4px;background:var(--bg-2);font:400 12px/16px var(--font);color:var(--label-2);white-space:nowrap}
 .strip>div{flex:1;text-align:center;padding:0 4px}
 .strip>div+div{background:linear-gradient(var(--sep),var(--sep)) 0 50%/1px 10px no-repeat}
