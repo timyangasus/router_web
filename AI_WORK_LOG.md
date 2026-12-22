@@ -76,3 +76,13 @@
 - **Issue / Commit / Figma 連結**：https://github.com/timyangasus/router_web ；https://www.figma.com/design/BZipYLx2P4GDFdYyRNMH26/
 - **完成狀態**：主畫面第一版完成；側選單其他頁面尚未開始
 - **Release 狀態**：不適用（原型）
+
+### 同日追加 · GT-BN98 Pro 網路地圖（2027 Standard UI，深色／淺色）
+
+- 依使用者提供的現況 GT-BN98 Pro「網路地圖」截圖，用 2027 Standard UI 重做成 `router_web_2027_networkmap.html`，樣式與程式在 `asus2027/networkmap.css`、`asus2027/networkmap.js`。
+- 深色主題採用 Figma Style 頁的 Color Scheme（Dark）與 `_DK` 漸層數值，加在共用的 `asus2027/ui2027.css`；預設跟隨系統，可由標題列切換並記住選擇，也可用 `?theme=dark`、`?theme=light` 指定。
+- 截圖上的功能都保留並可操作：拓撲、9 個連接埠、系統資訊、Aura RGB（6 種燈效、顏色、亮度、速度）、主要 WAN、DNS 測試（重測、新增、刪除）、用戶數、USB（改標籤、安全移除）、流量監控、WiFi Insight（頻段、頻道紀錄、時間範圍、偵測開關、全螢幕、最佳化）、搜尋、卡片顯示、匯出與清除紀錄。側選單 13 個項目都可開啟，其中 11 個以側面板呈現簡化設定。
+- 已在瀏覽器以兩種主題、1440／1280／390 寬度檢查，並逐一執行互動測試，沒有錯誤訊息。數據為示範資料。
+- 規範未涵蓋而自行延伸：拓撲連線、側面板、對話框、提示訊息、滑桿、Aura 預覽與手機版面。
+- 實際工時未紀錄。傳統作業追加預估 4 天，依據為深色 tokens 0.5 天、兩種主題高保真 1 天、卡片互動與即時圖表 1.5 天、側面板流程與驗證 1 天。
+- 第一版完成，未發行。沿用本日專案連結。
