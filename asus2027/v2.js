@@ -25,7 +25,7 @@ const PRODUCTS={
   switch16:{name:'範例機型 B',sub:'16 埠路由器（測試用規格）',ports:()=>makePorts(16),usb:usbPorts}
 };
 let P=PRODUCTS.be19000ai;
-const S={wan:true,live:true,usb:true,label:'sda1',ssid:'ASUS_E8',mesh:[],detect:true,band:0,range:1,hist:0,aura:true,mode:0,modeAt:0,net:'warning',busy:false,lat:3.9,loss:0,
+const S={chat:[],typing:false,wan:true,live:true,usb:true,label:'sda1',ssid:'ASUS_E8',mesh:[],detect:true,band:0,range:1,hist:0,aura:true,mode:0,modeAt:0,net:'warning',busy:false,lat:3.9,loss:0,
   ports:P.ports(),usbp:P.usb(),portView:null,t0:Date.now()-(12*24+7)*36e5,
   bands:[['2.4G','2.4 GHz',true],['5G','5 GHz',true],['6G-1','6 GHz-1',true],['6G-2','6 GHz-2',true]],mlo:true,
   opt:{qoe:true,qoeMode:'遊戲',vpn:false,vpnType:'WireGuard',ta:true,ap1:true,ap2:true,ap3:true,boost:'AT01',boostOn:false,guest:true,upd:true,led:true,op:'無線路由器模式'}};
@@ -51,7 +51,8 @@ const netQ=()=>S.net==='unknown'?'unknown':!S.wan?'offline':S.loss>=5||S.lat>=30
 /* ---------- Theme ---------- */
 const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-v2-color',c);qa('#themeMenu [data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c))}
-$('themeMenu').onclick=e=>{const b=e.target.closest('[data-c]');if(b)applyColor(b.dataset.c,true)};
+function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-v2-theme',t);qa('#themeMenu [data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t))}
+$('themeMenu').onclick=e=>{const b=e.target.closest('[data-c],[data-t]');if(b)b.dataset.c?applyColor(b.dataset.c,true):applyTheme(b.dataset.t,true)};
 
 /* ---------- Popups ---------- */
 const pops=[['bellBtn','bellMenu'],['themeBtn','themeMenu'],['setBtn','setMenu'],['addBtn','cardMenu'],['dataBtn','dataMenu'],['helpBtn','helpPop'],['moreBtn','moreMenu']];
@@ -89,17 +90,21 @@ function issues(){
   if(w.length)a.push({q:'poor',t:`${w.length} 台裝置的 WiFi 訊號較弱`,d:`受影響：${w.map(c=>`${c.n}（${c.link}，${c.rssi} dBm）`).join('、')}`,a:'查看裝置',open:['weak']});
   return a}
 const goBtn=(x,c='')=>`<button class="btn ${c}" ${x.open?`data-open="${x.open[0]}" ${x.open[1]!=null?`data-arg="${x.open[1]}"`:''}`:`data-do="${x.act}"`}>${x.a}</button>`;
+/* The whole health card takes the colour of the worst problem: plain, a dark amber or a dark red tint, or grey when there is no data. */
+const lvOf=x=>!x?'ok':x.q==='critical'?'err':x.q==='unknown'?'unk':'poor';
+function setLevel(lv){const el=$('health');$('bellBtn').dataset.l=lv;if(el.dataset.l===lv)return;const first=!el.dataset.l;el.dataset.l=lv;$('verdict').setAttribute('aria-live',lv==='err'?'assertive':'polite');if(!first){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}}
 function drawHealth(){
   const is=issues(),x=is[0],unk=S.net==='unknown',q=netQ(),on=online(),wl=on.filter(c=>!wired(c)),wq=unk?'unknown':wl.length?worst(wl.map(sigQ)):'unused',mq=unk?'unknown':S.mesh.length?S.mesh.some(m=>m.q==='offline')?'critical':worst(S.mesh.map(m=>m.q)):'unused';
-  $('verdict').innerHTML=x?`<div class="vtx"><h2><span class="c-${Q[x.q][1]}">${gl(Q[x.q][2])}</span>${esc(x.t)}</h2><p>${esc(x.d)}</p><div class="acts">${goBtn(x,x.q==='critical'?'primary':'')}${is.length>1?`<button class="btn ghost" data-do="bell">另有 ${is.length-1} 項</button>`:''}</div></div>`
-    :`<div class="vtx"><h2><span class="c-ok">${gl('ok')}</span>網路狀態良好</h2><p>網際網路、WiFi 與所有裝置都沒有異常。</p></div>`;
+  setLevel(lvOf(x));
+  $('verdict').innerHTML=x?`<div class="vtx"><h2><span class="c-${Q[x.q][1]}">${gl(Q[x.q][2])}</span>${esc(x.t)}</h2><p>${esc(x.d)}</p><div class="acts">${goBtn(x)}${is.length>1?`<button class="btn ghost" data-do="bell">另有 ${is.length-1} 項</button>`:''}</div></div>`
+    :`<div class="vtx"><h2><span class="c-ok">${gl('ok')}</span>網路一切正常</h2><p>網際網路、WiFi 與所有裝置都沒有異常。</p></div>`;
   const pc=S.ports.filter(p=>p.link).length;
   const R=[['language','網際網路',q,unk?'':S.wan?`封包遺失 ${S.loss}%`:'連線已關閉','wan'],
     ['wifi_on','WiFi 訊號',wq,unk||!wl.length?'':weak().length?`${wl.length} 台中有 ${weak().length} 台較弱`:`${wl.length} 台訊號正常`,'weak'],
     ['wireless','AiMesh 回程',mq,unk?'':S.mesh.length?`${S.mesh.length} 個節點`:'沒有節點','aimesh'],
     ['ethernet','有線連接',unk?'unknown':pc?'good':'unused',unk?'':`${pc} / ${S.ports.length} 埠已連線`,'ports'],
     ['devices','用戶端',unk?'unknown':!S.wan?'offline':on.length?'good':'unused',unk?'':`${S.wan?on.length:0} / ${clients.length} 台可上網`,'clients']];
-  $('checks').innerHTML=R.map(r=>`<li><button data-open="${r[4]}">${icon(r[0])}<b>${r[1]}</b><span class="cap">${r[3]}</span>${stat(r[2],'','sm')}</button></li>`).join('');
+  $('checks').innerHTML=R.map(r=>`<li data-l="${Q[r[2]][1]==='err'||r[2]==='offline'?'err':Q[r[2]][1]==='poor'?'poor':''}"><button data-open="${r[4]}">${icon(r[0])}<b>${r[1]}</b><span class="cap">${r[3]}</span>${stat(r[2],'','sm')}</button></li>`).join('');
   $('bellN').hidden=!is.length;$('bellN').textContent=is.length;$('bellBtn').setAttribute('aria-label',`通知，${is.length} 項需要注意`);
   $('bellMenu').innerHTML=is.map(i=>`<button class="issue row-x" ${i.open?`data-open="${i.open[0]}" ${i.open[1]!=null?`data-arg="${i.open[1]}"`:''}`:`data-do="${i.act}"`}><span class="c-${Q[i.q][1]}">${gl(Q[i.q][2])}</span><span><b>${esc(i.t)}</b><span class="cap">${esc(i.d)}</span></span></button>`).join('')||'<div class="row cap">沒有需要注意的項目</div>';
   $('devSt').outerHTML=(unk?stat('unknown','無法取得狀態'):stat('good','運作中')).replace('class="st','id="devSt" class="st');
@@ -122,14 +127,18 @@ function drawMap(){
   $('map').dataset.flow=unk||!S.wan?'off':q==='critical'?'bad':'on';
   $('mWanSt').innerHTML=unk?stat('unknown','無法取得'):S.wan?q==='critical'?stat('critical','連線不穩'):stat('good','已連線'):stat('critical','已中斷');
   $('mWanIp').textContent=unk||!S.wan?'—':'192.168.55.91';
-  const nets=netList(o),rows=(id,L,off)=>{const m=L.length>4?3:4;$(id+'N').textContent=unk?'—':L.length;$(id+'L').innerHTML=unk?'<span class="cap none">沒有資料</span>':!L.length?`<span class="cap none">${off}</span>`:L.slice(0,m).map(x=>`<span class="rw"><span><b>${esc(x.n)}</b><span class="cap">${x.b}</span></span><span>${x.c}</span></span>`).join('')+(L.length>m?`<span class="moren">還有 ${L.length-m} 個${icon('next','s16')}</span>`:'')};
+  const nets=netList(o),most=unk?0:Math.max(nets.main.length,nets.guest.length);
+  // 1-2 names: two-line rows. 3-6: one line each, all shown. More than 6: the first five, then a count.
+  $('mMain').parentElement.dataset.rows=most>4?'many':most>2?'some':'few';
+  const rows=(id,L,off)=>{const m=L.length>6?5:6;$(id+'N').textContent=unk?'—':L.length;$(id+'L').innerHTML=unk?'<span class="cap none">沒有資料</span>':!L.length?`<span class="cap none">${off}</span>`:L.slice(0,m).map(x=>`<span class="rw" title="${esc(x.n)} · ${x.b}"><span><b>${esc(x.n)}</b><span class="cap">${most>2?x.b.replace(/G \/ /g,'/'):x.b}</span></span><span>${x.c}</span></span>`).join('')+(L.length>m?`<span class="moren">還有 ${L.length-m} 個${icon('next','s16')}</span>`:'')};
   rows('mMain',nets.main,'所有頻段已關閉');rows('mGuest',nets.guest,'未啟用');$('mMlo').hidden=!S.mlo;
+  $('mWan').dataset.l=!unk&&(!S.wan||q==='critical')?'err':''; // the only map tile that changes colour; everything else is told in the health card
   const okN=S.mesh.filter(m=>m.q!=='offline').length;$('mMeshN').textContent=unk?'—':okN;$('mMeshSt').textContent=okN<S.mesh.length?`線上 / 共 ${S.mesh.length}`:'線上';
   $('mUsb').hidden=!S.usbp.length;$('mUsbSt').textContent=S.usb?'可用':'未掛載';$('mUsbN').innerHTML=S.usb?'55.33<small>GB</small>':'--';$('mUsbN').classList.toggle('no',!S.usb);
   $('mCliN').textContent=unk?'—':o.length;$('mMix').innerHTML=unk||!o.length?'':`<i style="flex:${wd}"></i><i style="flex:${wl}"></i>`;$('mWd').textContent=unk?'—':wd;$('mWl').textContent=unk?'—':wl}
 // Networks and how many clients use each. Extra names exist only for the test mode (?ssid=4).
 function netList(o){const w=o.filter(c=>!wired(c)),on=S.bands.filter(b=>b[2]).map(b=>b[0]),bs=[...new Set(on.map(b=>b.slice(0,b.startsWith('6')?2:9)))],low=bs.filter(b=>b!=='6G').join(' / '),x=(a)=>S.ssids?a.slice(0,S.ssids-1).map(n=>({n,b:low||'—',c:0})):[];
-  return{main:bs.length?[{n:S.ssid,b:bs.join(' / '),c:w.filter(c=>!c.g).length},...x(['home','admin','admin-2','office'])]:[],guest:S.opt.guest&&low?[{n:S.ssid+'_Guest',b:low,c:w.filter(c=>c.g).length},{n:S.ssid+'_IoT',b:bs[0],c:0},...(S.ssids?x(['Kids','guest-1','guest network']).slice(0,S.ssids-2):[])]:[]}}
+  return{main:bs.length?[{n:S.ssid,b:bs.join(' / '),c:w.filter(c=>!c.g).length},...x(['home','admin','admin-2','office','lab','media','backup'])]:[],guest:S.opt.guest&&low?[{n:S.ssid+'_Guest',b:low,c:w.filter(c=>c.g).length},{n:S.ssid+'_IoT',b:bs[0],c:0},...(S.ssids?x(['Kids','guest-1','guest network','meeting','lobby','event']).slice(0,S.ssids-2):[])]:[]}}
 /* Key numbers: built once, then only text, sparkline and ring length change every second. */
 $('metrics').innerHTML=[['下載','traffic','d1'],['上傳','traffic','d2'],['延遲','dns','d3']].map(([a,b,c],i)=>`<button data-open="${b}"><span class="l"><i class="dot ${c}"></i>${a}</span><span class="v"></span><svg class="spark" preserveAspectRatio="none" aria-hidden="true"></svg></button>`).join('')+[['CPU','a'],['RAM','b']].map(([a,k])=>`<button data-open="router" class="gauge"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gg${k}" x1="1" y1="0" x2="0" y2="1"><stop stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g3)"/></linearGradient></defs><circle class="tr" cx="50" cy="50" r="44"/><circle class="sg" cx="50" cy="50" r="44" stroke="url(#gg${k})"/></svg><span><b></b><span class="cap">${a}</span></span></span></button>`).join('');
 let step=false; // true while a one-second beat is being drawn: lines then slide in instead of jumping
@@ -363,7 +372,7 @@ const VIEWS={
   clients:['用戶端狀態','monitor',()=>cap('關閉開關會暫停該裝置上網。')+clients.map((c,i)=>block(kv(icon(c.i,'s20')+esc(c.n),sw(c.on,`data-cl="${i}"`,c.n+' 上網')),cap(`${c.link}${linked(c)?'':'（網路已關閉）'} · ${c.ip}${c.rssi&&sigQ(c)==='poor'?' · 訊號不佳':''}`))).join('')],
   client:[i=>clients[i].n,i=>clients[i].i,i=>{const c=clients[i];return block(kv('連線方式',c.link),kv('連線品質',stat(sigQ(c),'','sm')),c.rssi?kv('訊號強度',c.rssi+' dBm'):'',hostOf(c)?kv('連到',S.mesh.find(m=>m.id===hostOf(c)).name):'',kv('IP 位址',c.ip),tg('允許上網',c.on,`data-cl="${i}"`))+(sigQ(c)==='poor'?cap('訊號較弱。把裝置移近路由器，或在中間加一台 AiMesh 節點。'):'')+act('重新命名','rename:'+i)}],
   qoe:['自適應 QoE','fan_performance',()=>block(opt('啟用自適應 QoE','qoe'),sel('優先順序','qoeMode',['遊戲','影音串流','在家工作','網頁瀏覽']))+cap('頻寬不足時，優先順序較高的用途會先取得頻寬。')],
-  network:['網路','language',()=>block(kv('主網路',esc(S.ssid)),act('變更網路名稱','ssid'))+block(...S.bands.map((b,i)=>tg(b[1],b[2],`data-bd="${i}"`)),tg('WiFi 8',S.mlo,'data-mlo2'))+block(opt('訪客網路','guest'))],
+  network:['網路','language',()=>block(kv('主網路',esc(S.ssid)),act('變更網路名稱','ssid'))+block(...S.bands.map((b,i)=>tg(b[1],b[2],`data-bd="${i}"`)),tg('WiFi 8',S.mlo,'data-mlo2'))+block(opt('訪客網路','guest'))+(S.net==='unknown'?'':(n=>[['主網路',n.main],['訪客網路',n.guest]].map(([t,L])=>L.length?cap(`${t}的網路名稱（${L.length}）`)+block(...L.map(x=>kv(`<b>${esc(x.n)}</b><span class="cap">${x.b}</span>`,`${x.c} 台`))):'').join(''))(netList(online())))],
   vpn:['VPN','lock',()=>block(opt('VPN 伺服器','vpn'),sel('通訊協定','vpnType',['WireGuard','OpenVPN','IPSec']))+cap('開啟後，外出時可以安全連回家中網路。')],
   ta:['Traffic Analyzer 流量分析','summary',()=>block(opt('記錄流量','ta'),kv('最近 15 分鐘',mb(use.reduce((a,b)=>a+b,0))),kv('最高',mb(Math.max(...use))),kv('平均',mb(use.reduce((a,b)=>a+b,0)/use.length)))+act('前往流量監控','goTraffic')],
   protect:['AiProtection 智慧安全防護','shield',()=>block(opt('封鎖惡意網站','ap1'),opt('雙向 IPS','ap2'),opt('偵測並封鎖受感染裝置','ap3'))+pri('掃描安全性','scan')],
@@ -375,21 +384,38 @@ const VIEWS={
   router:[()=>P.name,'wireless',()=>block(kv('型號',P.name),kv('操作模式',S.opt.op),kv('韌體版本','3.0.0.6.102（示範）'),kv('已運作',upt()),kv('網際網路',stat(netQ(),S.wan?'':'已中斷','sm')),kv('CPU',pct(last(cpu))),kv('RAM',pct(last(ram))))+act('開啟設定','goSet')],
   node:[i=>nodeOf(i)?.name||'AiMesh 節點','wireless',i=>{const m=nodeOf(i);if(!m)return cap('這個節點已移除。');const c=clients.filter(x=>hostOf(x)===m.id);return block(kv('狀態',stat(m.q,'','sm')),kv('回程',m.back),kv('連到',m.parent?nodeOf(m.parent)?.name:P.name),kv('用戶端',c.length+' 台'))+(c.length?block(...c.map(x=>kv(icon(x.i)+esc(x.n),stat(sigQ(x),'','sm')))):'')+(m.q==='offline'?cap('請確認節點電源已開啟，再重新整理。'):/poor|fair/.test(m.q)?cap('把節點移近上一層路由器，或改用網路線連接。'):'')+act('移除節點','meshDel:'+S.mesh.indexOf(m))}],
   weak:['WiFi 訊號','wifi_on',()=>{const a=clients.map((c,i)=>[c,i]).filter(([c])=>!wired(c)).sort((x,y)=>x[0].rssi-y[0].rssi);return cap('依訊號強度排列，最弱的在最上面。')+a.map(([c,i])=>block(kv(icon(c.i)+esc(c.n),stat(sigQ(c),'','sm')),kv('頻段',c.link),kv('訊號強度',c.on&&linked(c)?c.rssi+' dBm':'—'),`<button class="btn" data-open="client" data-arg="${i}">查看裝置</button>`)).join('')}],
-  ai:['AI 助理（概念）','support',()=>cap('概念展示：尚未連接 AI 服務。以下回答由這個頁面的示範資料整理，不是真正的診斷。')+['目前網路狀況如何？','哪些裝置需要注意？','我要去哪裡改 WiFi 名稱？'].map((q,i)=>`<button class="btn" data-act="ask:${i}">${q}</button>`).join('')+(S.ask==null?'':block(`<p style="padding:8px 0">${esc(answer(S.ask))}</p>`)+(S.ask===2?act('開啟網路設定','goNet'):''))],
+  ai:['AI 助理','sparkle',()=>aiView()],
   wan:['主要 WAN','language',()=>block(tg('網際網路連線',S.wan,'data-wn'))+block(kv('連線品質',stat(netQ(),'','sm')),...wanRows().map(r=>kv(r[1],r[2])))+act('執行網路診斷','diag')],
   ddns:['DDNS','language',()=>cap('用固定網址連回家中網路，不必記 IP 位址。')+block(kv('狀態',S.ddns?'<span class="tag">已啟用</span>':'<span class="tag">未設定</span>'),kv('主機名稱',S.ddns?esc(S.ddns)+'.asuscomm.com':'—'))+pri(S.ddns?'變更主機名稱':'設定 DDNS','ddns')],
   usb:['USB 3.0','usb',()=>block(kv('裝置名稱','Kingston HyperX Savage'),kv('磁碟標籤',esc(S.label)),kv('可用容量',S.usb?'55.33 GB':'—'),kv('總容量','58.62 GB'))+(S.usb?act('編輯磁碟標籤','usbEdit'):'')+act(S.usb?'安全移除':'重新掛載','usbEject')],
   port:[i=>portOf(i).label,i=>portOf(i).type==='USB'?'usb':'ethernet',i=>{const p=portOf(i),s=portSt(p),on=s==='on'||s==='warn';return block(kv('狀態',s==='warn'?stat('fair',PST[s],'sm'):on?stat('good',PST[s],'sm'):stat(s==='unknown'?'unknown':'offline',PST[s],'sm')),kv('類型',p.type+(p.wan&&p.type!=='WAN'?'（可作為 WAN）':'')),kv('最高速度',spd(p.max)),kv('實際連線速度',on?spd(p.link):'—'),kv('連接裝置',on&&p.device?esc(p.device):'—'),p.id==='p0'?kv('目前下載 / 上傳',on&&S.wan?mbps(last(down))+' / '+mbps(last(up)):'—'):'')+(s==='warn'?cap('網線已插入，但網際網路連線已關閉。'):s==='off'?cap('沒有偵測到裝置。'):on&&p.link<p.max&&p.type!=='USB'?cap(`目前以 ${spd(p.link)} 連線，低於這個埠的上限。可能是對方裝置或網路線只支援這個速度。`):'')}]
 };
 const nodeOf=i=>S.mesh.find(m=>m.id===i),portOf=i=>[...S.ports,...S.usbp].find(p=>p.id===i);
-const answer=i=>{const x=issues();return i===0?(x.length?`目前有 ${x.length} 項需要注意：${x.map(v=>v.t).join('、')}。`:'目前沒有異常。')+(S.wan&&S.net!=='unknown'?`網際網路延遲 ${S.lat.toFixed(1)} ms，封包遺失 ${S.loss}%。`:''):i===1?(weak().length?weak().map(c=>`${c.n} 的訊號是 ${c.rssi} dBm，連在 ${c.link}`).join('；')+'。建議移近路由器。':'目前沒有訊號較弱的裝置。'):'在「網路」裡可以變更網路名稱。儲存後，無線裝置需要重新連線。'};
+/* AI assistant (concept): no service behind it. Answers are put together from the sample data on this page, and the panel says so. */
+const ASKS=[['目前網路狀況如何？','summary'],['哪些裝置需要注意？','devices'],['訪客網路有開嗎？','wifi_on'],['我要去哪裡改 WiFi 名稱？','edit']];
+const answer=i=>{const x=issues(),dead=S.net==='unknown';
+  if(i===2||i===3){const g=S.opt.guest?netList(online()).guest:[];return i===3?['在「網路」裡可以變更網路名稱。儲存後，無線裝置需要重新連線。',act('開啟網路設定','goNet')]:[S.opt.guest?`有，訪客網路目前開啟，共 ${g.length} 個名稱，${g.reduce((a,b)=>a+b.c,0)} 台裝置在用。`:'沒有，訪客網路目前是關閉的。',act('開啟網路設定','goNet')]}
+  if(dead)return['目前無法取得路由器的資料，這不代表網路中斷。',goBtn(x[0])];
+  if(i===0)return[(x.length?`目前有 ${x.length} 項需要注意：${x.map(v=>v.t).join('、')}。`:'目前沒有異常。')+(S.wan?`網際網路延遲 ${S.lat.toFixed(1)} ms，封包遺失 ${S.loss}%。`:''),x[0]?goBtn(x[0]):''];
+  if(i===1){const w=weak();return w.length?[w.map(c=>`${c.n} 的訊號是 ${c.rssi} dBm，連在 ${c.link}`).join('；')+'。建議移近路由器。','<button class="btn" data-open="weak">查看裝置</button>']:['目前沒有訊號較弱的裝置。','']}
+  return['這個問題我還不會回答。你可以問我網路狀況、裝置訊號、訪客網路或 WiFi 名稱。','']};
+const guess=q=>/訪客|guest/i.test(q)?2:/名稱|ssid|改名|密碼/i.test(q)?3:/裝置|訊號|手機|平板|電腦/.test(q)?1:/網路|狀況|正常|慢|速度|延遲|斷/.test(q)?0:-1;
+function aiView(){
+  const c=S.chat,x=issues()[0],mark=`<span class="ai-m">${icon('sparkle','s16')}</span>`;
+  return`<div class="ai"><div class="ai-hi">${mark}<div><h3>需要我幫你看什麼？</h3><p>${x?`我注意到：${esc(x.t)}`:'目前網路一切正常。'}</p></div></div>
+    ${c.length?`<div class="ai-log" role="log" aria-live="polite">${c.map(m=>m.me?`<p class="ai-me">${esc(m.me)}</p>`:`<div class="ai-re">${mark}<div><p>${esc(m.t)}</p>${m.b||''}</div></div>`).join('')}${S.typing?`<div class="ai-re">${mark}<span class="ai-dots" aria-label="正在整理"><i></i><i></i><i></i></span></div>`:''}</div>`:''}
+    <div class="ai-foot"><div class="ai-ask">${ASKS.map((q,i)=>`<button data-act="ask:${i}">${icon(q[1],'s16')}${q[0]}</button>`).join('')}</div>
+    <form class="ai-in" id="aiForm"><input id="aiQ" placeholder="輸入你的問題" aria-label="輸入你的問題" autocomplete="off" maxlength="80"><button aria-label="送出">${icon('send','s16')}</button></form></div></div>`}
+function say(q,i){if(S.typing)return;S.chat.push({me:q});S.typing=true;const show=()=>{if(cur!=='ai'||$('drawer').hidden)return;render();$('drB').scrollTop=1e5};show();setTimeout(()=>{const[t,b]=answer(i);S.typing=false;S.chat.push({t,b});show();if(innerWidth>640&&$('aiQ')&&!$('drawer').hidden)$('aiQ').focus()},700)}
+$('drB').addEventListener('submit',e=>{if(e.target.id!=='aiForm')return;e.preventDefault();const q=$('aiQ').value.trim();if(q)say(q,guess(q))});
 const NAV=[['wizard'],['map','網路地圖','dashboard'],['aimesh'],['clients'],['qoe'],['network'],['vpn'],['ta'],['protect'],['parent'],['game'],['traffic','流量監控','task_manager'],['settings']].map(([k,t,i])=>[k,t||VIEWS[k][0],i||VIEWS[k][1]]); // same order as the shipping ASUS UI
-$('nav').innerHTML=NAV.map(([k,t,i])=>`<button class="menu-item" data-open="${k}" title="${t}">${icon(i)}<span>${t}</span></button>`).join('');
+$('nav').innerHTML=NAV.map(([k,t,i])=>`<button class="menu-item" data-open="${k}" aria-label="${t}">${icon(i)}<span>${t}</span></button>`).join('');
+$('nav').insertAdjacentHTML('afterend',`<button class="fold" id="navFold" aria-controls="nav">${icon('next','s16')}</button>`);
 let cur=null,arg,opener,draft=null;
 const dirty=()=>draft&&Object.keys(draft).some(k=>draft[k]!==S.opt[k]);
 const guard=fn=>cur==='settings'&&dirty()?dialog({t:'放棄未套用的變更？',p:'離開後，這次的修改不會保留。',yes:'放棄變更',fn(){draft=null;fn()}}):fn();
 function mark(k){qa('.menu-item').forEach(b=>b.dataset.open===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
-function render(){const v=VIEWS[cur],f=x=>typeof x==='function'?x(arg):x;$('drT').textContent=f(v[0]);setIcon($('drI'),f(v[1]));$('drB').innerHTML=v[2](arg)}
+function render(){$('drawer').dataset.view=cur;const v=VIEWS[cur],f=x=>typeof x==='function'?x(arg):x;$('drT').textContent=f(v[0]);setIcon($('drI'),f(v[1]));$('drB').innerHTML=v[2](arg)}
 const again=()=>{if(cur)render()};
 const jump=(k,id)=>{closeDrawer();showCard(cards.indexOf($(id)||D.querySelector(id)),true);if(k)mark(k);($(id)||D.querySelector(id)).scrollIntoView({block:'center'})};
 function open_(k,a){D.body.classList.remove('nav-open');closePops();guard(()=>go_(k,a))}
@@ -412,7 +438,7 @@ const ACT={
   scan(){const off=['ap1','ap2','ap3'].filter(k=>!S.opt[k]).length;toast(off?`有 ${off} 項防護未開啟`:'沒有發現安全性問題')},
   setNo(){draft={upd:S.opt.upd,led:S.opt.led,op:S.opt.op};render()},
   setYes(){const go=()=>{progress('正在套用','請勿關閉這個頁面。',1200,()=>{Object.assign(S.opt,draft);closeDlg();drawHealth();again();toast('已套用（原型，未變更真實路由器）')});return false};draft.op!==S.opt.op?dialog({t:'變更操作模式？',p:'所有裝置會斷線約 2 分鐘，之後可能需要重新登入。',yes:'變更並套用',fn:go}):dialog({t:'套用設定？',p:'這次的變更不會中斷網路。',yes:'套用',fn:go})},
-  ask(i){S.ask=i;render()},goSet(){open_('settings')},goNet(){open_('network')},
+  ask(i){say(ASKS[i][0],+i)},goSet(){open_('settings')},goNet(){open_('network')},
   goTraffic(){open_('traffic')},reboot(){$('rebootBtn').click()},diag(){$('diagBtn').click()},usbEdit(){editUsb(again)},usbEject(){ejectUsb(again)}
 };
 $('drB').onclick=e=>{
@@ -429,10 +455,11 @@ $('drB').onchange=e=>{const j=e.target.dataset.dsel;if(j){draft[j]=e.target.valu
 let found=[],pick=0;
 const SETS=[['網際網路連線','wan','主要 WAN'],['變更網路名稱','network','網路'],['訪客網路','network','網路'],['頻段開關','network','網路'],['自動更新韌體','settings','設定'],['機身指示燈','settings','設定'],['操作模式','settings','設定 › 進階'],['VPN 伺服器','vpn','VPN'],['封鎖惡意網站','protect','AiProtection'],['雙向 IPS','protect','AiProtection'],['DDNS','ddns','主要 WAN'],['優先順序','qoe','自適應 QoE']];
 function search(){
-  const q=$('search').value.trim().toLowerCase();$('searchX').hidden=!q;
+  const raw=$('search').value.trim(),q=raw.toLowerCase();$('searchX').hidden=!q;
   const all=[...NAV.map(n=>({g:'功能',i:n[2],t:n[1],p:'主選單',go:()=>open_(n[0])})),...SETS.map(s=>({g:'設定',i:'control-settings',t:s[0],p:s[2],go:()=>open_(s[1])})),...clients.map((c,i)=>({g:'裝置',i:c.i,t:c.n,p:`${c.link} · ${c.ip}`,go:()=>open_('client',i)})),...S.mesh.map(m=>({g:'裝置',i:'wireless',t:m.name,p:'AiMesh',go:()=>open_('node',m.id)})),...cards.filter(c=>c.dataset.no!=='1').map(c=>({g:'卡片',i:'dashboard',t:c.dataset.card,p:'網路地圖',go(){closeDrawer();showCard(cards.indexOf(c),true);c.scrollIntoView({block:'center'})}}))];
-  found=q?all.filter(x=>(x.t+(x.g==='裝置'?x.p:'')).toLowerCase().includes(q)).slice(0,12):[];pick=0;let g='';
-  $('results').innerHTML=found.map((x,i)=>`${x.g!==g?(g=x.g,`<p class="cap grp">${g}</p>`):''}<button class="row" role="option" data-f="${i}" aria-selected="${!i}">${icon(x.i)}<span>${esc(x.t)}</span><span class="cap">${esc(x.p)}</span></button>`).join('')||`<div class="row cap">找不到「${esc(q)}」。可以試試功能、設定或裝置名稱。</div>`;
+  found=q?all.filter(x=>(x.t+(x.g==='裝置'?x.p:'')).toLowerCase().includes(q)).slice(0,12):[];pick=0;let g='';const none=!found.length;
+  if(q)found.push({g:'AI 助理',i:'sparkle',t:`問 AI 助理：「${raw}」`,p:'',ai:1,go(){closePops();guard(()=>{go_('ai');say(raw,guess(raw))})}}); // always last, so it is what Enter picks when nothing matches
+  $('results').innerHTML=(none?`<div class="row cap">找不到「${esc(raw)}」的功能、設定或裝置。</div>`:'')+found.map((x,i)=>`${x.g!==g?(g=x.g,x.ai?'':`<p class="cap grp">${g}</p>`):''}<button class="row${x.ai?' ai-row':''}" role="option" data-f="${i}" aria-selected="${!i}">${icon(x.i)}<span>${esc(x.t)}</span><span class="cap">${esc(x.p)}</span></button>`).join('');
   $('results').hidden=!q;$('search').setAttribute('aria-expanded',!!q)}
 const clearQ=()=>{$('search').value='';$('results').hidden=true;$('searchX').hidden=true;$('search').setAttribute('aria-expanded',false)};
 const choose=i=>{const f=found[i];if(!f)return;clearQ();f.go()};
@@ -441,12 +468,22 @@ $('search').onkeydown=e=>{if(/^Arrow(Up|Down)$/.test(e.key)&&found.length){e.pre
 $('results').onclick=e=>{const b=e.target.closest('[data-f]');if(b)choose(+b.dataset.f)};
 
 /* ---------- Selection: the card or map tile in use keeps a gradient frame ---------- */
+// Hover light: tell the card (and the map tile inside it) where the pointer is
+$('main').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;for(let c=e.target.closest('.nt,.card');c;c=c.parentElement.closest('.nt,.card')){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}},{passive:true});
 let selEl=null;const select=e=>{if(e===selEl)return;selEl&&selEl.classList.remove('sel');selEl=e;e&&e.classList.add('sel')};
 D.addEventListener('pointerdown',e=>{if($('main').contains(e.target))select(e.target.closest('.nt,.card'))});
 D.addEventListener('focusin',e=>{if($('main').contains(e.target)&&e.target.matches(':focus-visible'))select(e.target.closest('.nt,.card'))});
 
 /* ---------- Shell ---------- */
-$('menuBtn').onclick=()=>{if(innerWidth<=640){D.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',D.body.classList.contains('nav-open'));return}const m=D.body.classList.toggle('nav-min');$('menuBtn').setAttribute('aria-expanded',!m);$('menuBtn').title=m?'展開選單':'收合選單';$('menuBtn').setAttribute('aria-label',$('menuBtn').title)};
+/* Side menu: with names, or icons only. The choice is kept in this browser; ?nav=icon or ?nav=text sets it from a link. */
+const setNav=(m,keep)=>{D.body.classList.toggle('nav-min',m);const t=m?'展開選單':'收合選單';['menuBtn','navFold'].forEach(i=>{$(i).setAttribute('aria-expanded',!m);$(i).setAttribute('aria-label',t);$(i).title=t});hideTip();keep&&store_('v2-nav',m?'icon':'text')};
+$('menuBtn').onclick=()=>{if(innerWidth<=640){D.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',D.body.classList.contains('nav-open'));return}setNav(!D.body.classList.contains('nav-min'),true)};
+$('navFold').onclick=()=>setNav(!D.body.classList.contains('nav-min'),true);
+// Name label beside the icon, only while the menu shows icons without names. It sits on the page, not in the menu, because the menu scrolls and would cut it off.
+const tip=D.createElement('div');tip.className='navtip';tip.hidden=true;tip.setAttribute('aria-hidden','true');D.body.append(tip);
+const hideTip=()=>{tip.hidden=true},showTip=e=>{const b=e.target.closest('#nav button');if(!b)return hideTip();const n=b.lastElementChild;if(n.offsetWidth||e.pointerType==='touch')return hideTip();const r=b.getBoundingClientRect();tip.textContent=n.textContent;tip.style.cssText=`left:${r.right+12}px;top:${r.top+r.height/2}px`;tip.hidden=false};
+$('nav').addEventListener('pointerover',showTip);$('nav').addEventListener('pointerleave',hideTip);$('nav').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))showTip(e)});$('nav').addEventListener('focusout',hideTip);$('nav').addEventListener('scroll',hideTip,{passive:true});
+{let n=URLP.get('nav');if(!n)try{n=localStorage.getItem('v2-nav')}catch(e){}setNav(n==='icon')}
 $('main').onclick=()=>D.body.classList.remove('nav-open');
 $('main').onscroll=()=>$('toTop').hidden=$('main').scrollTop<400;$('toTop').onclick=()=>$('main').scrollTop=0;
 function drawEvery(){drawProduct();syncCards();drawClients();drawDns();drawUsb();drawWan();drawAll();pack()}
@@ -455,11 +492,11 @@ function drawEvery(){drawProduct();syncCards();drawClients();drawDns();drawUsb()
 function setNet(v){S.net=v;S.wan=v!=='offline';if(!S.wan)down[down.length-1]=up[up.length-1]=0;const bad=v==='critical';S.lat=bad?486:3.9;S.loss=bad?12:0;clients[6].rssi=v==='normal'?-62:-76;S.mesh.forEach((m,i)=>m.q=mkMesh(S.mesh.length)[i].q)}
 function syncDemo(){if(DEMO&&$('demo'))$('demo').querySelector('[name=net]').value=S.net}
 if(DEMO){
-  const F={product:[['be19000ai','GT-BE19000AI'],['two','範例 A（2 埠）'],['switch16','範例 B（16 埠）']],ports:['預設',1,2,4,6,8,12,16,24],mesh:[0,1,2,4,8,16],ssid:['預設',4,5],net:[['normal','正常'],['warning','警示'],['critical','嚴重異常'],['offline','中斷'],['unknown','未知']]},L={product:'產品',ports:'連接埠數',mesh:'節點數',ssid:'網路名稱數',net:'網路狀態'};
+  const F={product:[['be19000ai','GT-BE19000AI'],['two','範例 A（2 埠）'],['switch16','範例 B（16 埠）']],ports:['預設',1,2,4,6,8,12,16,24],mesh:[0,1,2,4,8,16],ssid:['預設',3,4,5,6,8],net:[['normal','正常'],['warning','警示'],['critical','嚴重異常'],['offline','中斷'],['unknown','未知']]},L={product:'產品',ports:'連接埠數',mesh:'節點數',ssid:'網路名稱數',net:'網路狀態'};
   const apply=()=>{const v=k=>$('demo').querySelector(`[name=${k}]`).value;P=PRODUCTS[v('product')];const n=+v('ports');S.ports=n?makePorts(n):P.ports();S.usbp=P.usb();S.portView=null;$('portQ').value='';S.mesh=mkMesh(+v('mesh'));S.ssids=+v('ssid')||0;setNet(v('net'));drawEvery();
     try{const u=new URL(location.href);Object.keys(F).forEach(k=>u.searchParams.set(k,v(k)==='預設'?'':v(k)));history.replaceState(null,'',u)}catch(e){}};
   D.body.insertAdjacentHTML('beforeend',`<details class="demo" id="demo"><summary>測試模式 · 模擬資料</summary>${Object.keys(F).map(k=>`<label>${L[k]}<select name="${k}">${F[k].map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${a}">${b}</option>`}).join('')}</select></label>`).join('')}</details>`);
   Object.keys(F).forEach(k=>{const s=$('demo').querySelector(`[name=${k}]`),q=URLP.get(k);s.value=k==='net'?'warning':s.options[0].value;if(q&&[...s.options].some(o=>o.value===q))s.value=q});
   $('demo').onchange=apply;apply();
 }
-drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);setTr('rate');drawEvery();
+drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);applyTheme(D.documentElement.dataset.theme);setTr('rate');drawEvery();
