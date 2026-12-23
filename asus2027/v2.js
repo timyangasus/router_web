@@ -20,11 +20,11 @@ const usbPorts=()=>[port('u2','USB 2.0','USB',480),port('u3','USB 3.0','USB',500
 // Any other count is generated for the test mode. 12 ports and up end with two SFP+ ports.
 function makePorts(n){const dev=['','AT01','ASUS','','aiboard-5560','AS-202T'];return Array.from({length:n},(_,i)=>i===0?port('p0','WAN','WAN',2500,2500,'網際網路',true):n>=12&&i>=n-2?port('p'+i,'SFP+ '+(i-n+3),'SFP+',10000,i===n-2?10000:0,i===n-2?'上層交換器':''):port('p'+i,'LAN '+i,'LAN',i%4===1?2500:1000,dev[i%6]?1000:0,dev[i%6]))}
 const PRODUCTS={
-  be19000ai:{name:'GT-BE19000AI',sub:'ROG 電競路由器',img:'asus2027/img/gt-be19000ai.webp',aura:true,ports:basePorts,usb:usbPorts},
-  two:{name:'範例機型 A',sub:'2 埠路由器（測試用規格）',ports:()=>makePorts(2),usb:()=>[]},
-  switch16:{name:'範例機型 B',sub:'16 埠路由器（測試用規格）',ports:()=>makePorts(16),usb:usbPorts}
+  be19000ai:{name:'GT-BE19000AI',mac:'00:00:5E:00:53:1A',sub:'ROG 電競路由器',img:'asus2027/img/gt-be19000ai.webp',aura:true,ports:basePorts,usb:usbPorts},
+  two:{name:'範例機型 A',mac:'00:00:5E:00:53:2A',sub:'2 埠路由器（測試用規格）',ports:()=>makePorts(2),usb:()=>[]},
+  switch16:{name:'範例機型 B',mac:'00:00:5E:00:53:3A',sub:'16 埠路由器（測試用規格）',ports:()=>makePorts(16),usb:usbPorts}
 };
-let P=PRODUCTS.be19000ai;
+let P=PRODUCTS.be19000ai; // MAC addresses are from the documentation range, not real devices
 const S={chat:[],typing:false,wan:true,live:true,usb:true,label:'sda1',ssid:'ASUS_E8',mesh:[],detect:true,band:0,range:1,hist:0,aura:true,mode:0,modeAt:0,net:'warning',busy:false,lat:3.9,loss:0,
   ports:P.ports(),usbp:P.usb(),portView:null,t0:Date.now()-(12*24+7)*36e5,
   bands:[['2.4G','2.4 GHz',true],['5G','5 GHz',true],['6G-1','6 GHz-1',true],['6G-2','6 GHz-2',true]],mlo:true,
@@ -54,8 +54,8 @@ const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const keep=(k,v)=>{try{sessionStorage.setItem('rw-v2-'+k,v);const u=new URL(location.href);u.searchParams.delete(k);history.replaceState(null,'',u)}catch(e){}};
 function applyColor(c,save){D.documentElement.dataset.color=c;if(save)keep('color',c);qa('#themeMenu [data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c))}
 function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)keep('theme',t);qa('#themeMenu [data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t))}
-// Layouts share the same markup and data; only the CSS under [data-layout=2] differs.
-function applyLayout(v,save){D.documentElement.dataset.layout=v;qa('#themeMenu [data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));if(save){keep('layout',v);drawEvery()}}
+// Layouts share the same markup and data; layout 2 is layout 1 with the product inside the map; the rest is CSS under [data-layout=2].
+function applyLayout(v,save){const dev=$('devCard');v==='2'?$('map').prepend(dev):$('map').before(dev);D.documentElement.dataset.layout=v;qa('#themeMenu [data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));if(save){keep('layout',v);drawEvery()}}
 $('themeMenu').onclick=e=>{const b=e.target.closest('[data-c],[data-t],[data-v]');if(!b)return;const d=b.dataset;d.c?applyColor(d.c,true):d.t?applyTheme(d.t,true):applyLayout(d.v,true)};
 
 /* ---------- Popups ---------- */
@@ -112,7 +112,9 @@ function drawHealth(){
   $('bellN').hidden=!is.length;$('bellN').textContent=is.length;$('bellBtn').setAttribute('aria-label',`通知，${is.length} 項需要注意`);
   $('bellMenu').innerHTML=is.map(i=>`<button class="issue row-x" ${i.open?`data-open="${i.open[0]}" ${i.open[1]!=null?`data-arg="${i.open[1]}"`:''}`:`data-do="${i.act}"`}><span class="c-${Q[i.q][1]}">${gl(Q[i.q][2])}</span><span><b>${esc(i.t)}</b><span class="cap">${esc(i.d)}</span></span></button>`).join('')||'<div class="row cap">沒有需要注意的項目</div>';
   $('devSt').outerHTML=(unk?stat('unknown','無法取得狀態'):stat('good','運作中')).replace('class="st','id="devSt" class="st');
-  $('prodRows').innerHTML=[['操作模式',S.opt.op],['韌體版本',unk?'—':'3.0.0.6.102（示範）'],['已運作',unk?'—':upt()]].map(r=>`<div class="kv"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  const rows=[['操作模式',S.opt.op],['韌體版本',unk?'—':'3.0.0.6.102（示範）'],['已運作',unk?'—':upt()]];
+  $('prodRows').innerHTML=rows.map(r=>`<div class="kv"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  $('devMac').textContent='MAC '+P.mac;$('devInfo').innerHTML=[['裝置狀態',unk?stat('unknown','無法取得狀態'):stat('good','運作中')],...rows].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(''); // layout 2 shows these in the health card
   drawRing();drawMap();drawMetrics()}
 const upt=()=>{const h=Math.floor((Date.now()-S.t0)/36e5);return h?`${Math.floor(h/24)} 天 ${h%24} 小時`:'不到 1 小時'};
 const rate=v=>v>=1000?[(v/1000).toFixed(2),'Gbps']:[v<10?v.toFixed(1):Math.round(v),'Mbps'];
