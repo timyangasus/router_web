@@ -6,14 +6,14 @@
 <title>網路地圖 · GT-BE19000AI</title>
 <link rel="icon" href="data:,">
 <script>
-// ?color=rog|blue and ?theme=dark|light are read before first paint; a choice made in the menu lasts for this tab.
+// ?color=rog|blue, ?theme=dark|light and ?layout=1|2 are read before first paint; a choice made in the menu lasts for this tab.
 (()=>{const q=new URLSearchParams(location.search),g=k=>{try{return sessionStorage.getItem(k)}catch(e){}},d=document.documentElement.dataset,p=(k,a,z)=>[q.get(k),g('rw-v2-'+k)].find(x=>a.includes(x))||z;
-d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark')})();
+d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark');d.layout=p('layout',['1','2'],'1')})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="asus2027/v2.css?v=33">
+<link rel="stylesheet" href="asus2027/v2.css?v=37">
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
       <div class="popup themes" id="themeMenu" hidden>
         <p class="cap" id="lMode">外觀</p><div class="opts" role="radiogroup" aria-labelledby="lMode"><button role="radio" data-t="dark"><span class="ic s20" data-i="sleeping"></span>深色</button><button role="radio" data-t="light"><span class="ic s20" data-i="screen-brightness"></span>淺色</button></div>
         <p class="cap" id="lColor">配色</p><div class="opts" role="radiogroup" aria-labelledby="lColor"><button role="radio" data-c="rog"><span class="sw rog"></span>ROG 電競</button><button role="radio" data-c="blue"><span class="sw blue"></span>標準藍</button></div>
+        <p class="cap" id="lLayout">版型</p><div class="opts" role="radiogroup" aria-labelledby="lLayout"><button role="radio" data-v="1"><svg class="lay" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="9" height="5" rx="1"/><rect x="1" y="8" width="9" height="9" rx="1"/><rect x="12" y="1" width="11" height="7" rx="1"/><rect x="12" y="10" width="11" height="7" rx="1"/></svg>版型 1</button><button role="radio" data-v="2"><svg class="lay" viewBox="0 0 24 18" aria-hidden="true"><rect x="1" y="1" width="5" height="8" rx="1"/><rect x="8" y="1" width="15" height="8" rx="1"/><rect x="1" y="11" width="9" height="6" rx="1"/><rect x="12" y="11" width="11" height="6" rx="1"/></svg>版型 2</button></div>
       </div></div>
     <div class="anchor"><button class="icon-btn" id="setBtn" aria-label="系統選單" title="系統選單" aria-expanded="false"><span class="ic s20" data-i="setting"></span></button>
       <div class="popup" id="setMenu" hidden><div class="row"><span id="lLive">即時更新</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="lLive" id="liveTg"><i></i></button></div><button class="row" data-open="settings">設定</button><button class="row" id="rebootBtn">重新啟動</button><button class="row" id="logoutBtn">登出</button></div></div>
@@ -129,6 +130,6 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
 <div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="asus2027/v2.js?v=33"></script>
+<script src="asus2027/v2.js?v=37"></script>
 </body>
 </html>

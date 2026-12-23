@@ -54,7 +54,9 @@ const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const keep=(k,v)=>{try{sessionStorage.setItem('rw-v2-'+k,v);const u=new URL(location.href);u.searchParams.delete(k);history.replaceState(null,'',u)}catch(e){}};
 function applyColor(c,save){D.documentElement.dataset.color=c;if(save)keep('color',c);qa('#themeMenu [data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c))}
 function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)keep('theme',t);qa('#themeMenu [data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t))}
-$('themeMenu').onclick=e=>{const b=e.target.closest('[data-c],[data-t]');if(b)b.dataset.c?applyColor(b.dataset.c,true):applyTheme(b.dataset.t,true)};
+// Layouts share the same markup and data; only the CSS under [data-layout=2] differs.
+function applyLayout(v,save){D.documentElement.dataset.layout=v;qa('#themeMenu [data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v));if(save){keep('layout',v);drawEvery()}}
+$('themeMenu').onclick=e=>{const b=e.target.closest('[data-c],[data-t],[data-v]');if(!b)return;const d=b.dataset;d.c?applyColor(d.c,true):d.t?applyTheme(d.t,true):applyLayout(d.v,true)};
 
 /* ---------- Popups ---------- */
 const pops=[['bellBtn','bellMenu'],['themeBtn','themeMenu'],['setBtn','setMenu'],['addBtn','cardMenu'],['dataBtn','dataMenu'],['helpBtn','helpPop'],['moreBtn','moreMenu']];
@@ -502,4 +504,4 @@ function syncDemo(){if($('demo'))$('demo').querySelector('[name=net]').value=S.n
   Object.keys(F).forEach(k=>{const s=$('demo').querySelector(`[name=${k}]`),q=URLP.get(k);s.value=dflt(k);if(q&&[...s.options].some(o=>o.value===q))s.value=q});
   $('demo').onchange=apply;apply();
 }
-drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);applyTheme(D.documentElement.dataset.theme);setTr('rate');drawEvery();
+drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);applyTheme(D.documentElement.dataset.theme);applyLayout(D.documentElement.dataset.layout);setTr('rate');drawEvery();
