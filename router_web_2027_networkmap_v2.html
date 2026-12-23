@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" data-theme="dark" data-color="rog">
 <head>
+<!-- Version: raise #ver (V2.xx) together with every ?v=xx below -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>網路地圖 · GT-BE19000AI</title>
@@ -13,7 +14,7 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="asus2027/v2.css?v=42">
+<link rel="stylesheet" href="asus2027/v2.css?v=43">
 </head>
 <body>
 <header class="top">
@@ -37,7 +38,7 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
   <nav class="side" id="nav" aria-label="主選單"></nav>
   <main id="main">
     <div class="page-head">
-      <div><h1>網路地圖</h1><p class="cap">上次更新 <span id="updated"></span><span class="tag">原型 · 數值為示範資料</span></p></div>
+      <div><h1>網路地圖</h1><p class="cap">上次更新 <span id="updated"></span><span class="tag"><b id="ver">V2.43</b> · 原型 · 數值為示範資料</span></p></div>
       <div class="tools">
         <div class="anchor"><button class="icon-btn" id="addBtn" aria-label="選擇卡片" title="選擇卡片" aria-expanded="false"><span class="ic s20" data-i="add"></span></button><ul class="popup" id="cardMenu" hidden></ul></div>
         <div class="anchor"><button class="icon-btn" id="dataBtn" aria-label="資料紀錄" title="資料紀錄" aria-expanded="false"><span class="ic s20" data-i="harddrive"></span></button><div class="popup" id="dataMenu" hidden><button class="row" id="exportBtn">匯出目前數據（JSON）</button><button class="row" id="clearBtn">清除圖表紀錄</button></div></div>
@@ -130,6 +131,6 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
 <div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="asus2027/v2.js?v=42"></script>
+<script src="asus2027/v2.js?v=43"></script>
 </body>
 </html>
