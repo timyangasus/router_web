@@ -13,7 +13,7 @@ document.documentElement.dataset.color=[q,c].find(x=>x==='rog'||x==='blue')||'ro
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="asus2027/v2.css?v=3">
+<link rel="stylesheet" href="asus2027/v2.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -47,15 +47,18 @@ document.documentElement.dataset.color=[q,c].find(x=>x==='rog'||x==='blue')||'ro
 
     <div class="hero">
       <section class="card map" id="map" aria-label="網路地圖">
-        <button class="nt wan" data-open="wan" id="mWan"><span class="orb lg"><span class="ic " data-i="language"></span></span><span class="tx"><span class="cap">網際網路</span><span id="mWanSt"></span><span class="cap" id="mWanIp"></span></span><span class="io" id="mIo" aria-hidden="true"><span><i class="dot d1"></i><b></b></span><span><i class="dot d2"></i><b></b></span></span></button>
-        <i class="flow" aria-hidden="true"></i>
-        <div class="nt product" id="mRouter"><div class="shot" id="shot"></div><div class="pinfo"><span class="st" id="devSt"></span><button class="pname" data-open="router"><h2 data-model></h2></button><p class="sub cap" id="prodSub"></p><dl id="prodRows"></dl></div></div>
-        <div class="split" aria-hidden="true"><i class="flow"></i><i class="flow"></i></div>
-        <div class="pair"><div class="nt net" id="mMain"><button class="nh" data-open="network"><span class="orb"><span class="ic s20" data-i="wifi_on"></span></span><span class="tx"><b>主網路</b><span class="cap" id="mSsid"></span></span><strong id="mWl"></strong></button><ul id="mBands"></ul></div>
-          <div class="nt net" id="mGuest"><button class="nh" data-open="network"><span class="orb"><span class="ic s20" data-i="wifi_on"></span></span><span class="tx"><b>訪客網路</b><span class="cap" id="mGuestSt"></span></span></button><p class="cap" id="mGuestTx"></p><div class="kv"><span id="lGuest">開啟訪客網路</span><button class="toggle" role="switch" aria-labelledby="lGuest" id="guestTg"><i></i></button></div></div></div>
-        <div class="split" aria-hidden="true"><i class="flow"></i><i class="flow"></i></div>
-        <div class="pair"><div class="stack"><button class="nt row" data-open="aimesh" id="mMesh"><span class="orb sm"><span class="ic s16" data-i="wireless"></span></span><span class="tx"><b>AiMesh 節點</b><span class="cap" id="mMeshSt"></span></span><strong id="mMeshN"></strong></button><button class="nt row" data-open="usb" id="mUsb"><span class="orb sm"><span class="ic s16" data-i="usb"></span></span><span class="tx"><b>USB</b><span class="cap" id="mUsbSt"></span></span></button></div>
-          <button class="nt cli" data-open="clients" id="mCli"><span class="nh"><span class="orb"><span class="ic s20" data-i="devices"></span></span><span class="tx"><b>用戶端</b><span class="cap">線上</span></span><strong id="mCliN"></strong></span><span class="mix" id="mMix"></span><span class="cap" id="mMixTx"></span></button></div>
+        <h3>WAN 狀態</h3>
+        <div class="nt wan" id="mWan"><button class="cover" data-open="wan" aria-label="主要 WAN 詳細資訊"></button><span class="orb lg"><span class="ic " data-i="language"></span></span><div class="tx"><span class="cap">網際網路狀態</span><span id="mWanSt"></span><span class="cap">WAN IP</span><b id="mWanIp"></b><button class="ddns" data-open="ddns">DDNS</button></div><div class="io" id="mIo"><span><i class="dot d1"></i><span class="cap">下載</span><b></b></span><span><i class="dot d2"></i><span class="cap">上傳</span><b></b></span></div></div>
+        <div class="join"><h3>網路</h3><i class="flow" aria-hidden="true"></i></div>
+        <div class="group"><button class="nt tile" data-open="network" id="mMain"><span class="orb"><span class="ic " data-i="wifi_on"></span><span class="wbadge" id="mMlo">WiFi 8</span></span><b class="tt">主網路 (<span id="mMainN"></span>)</b><span class="th cap"><span>SSID</span><span>用戶端</span></span><span class="rows" id="mMainL"></span></button>
+          <button class="nt tile" data-open="network" id="mGuest"><span class="orb"><span class="ic " data-i="wifi_on"></span></span><b class="tt">訪客網路 (<span id="mGuestN"></span>)</b><span class="th cap"><span>SSID</span><span>用戶端</span></span><span class="rows" id="mGuestL"></span></button></div>
+        <div class="join"><h3>連線</h3><i class="flow" aria-hidden="true"></i></div>
+        <div class="group"><div class="nt tile two" id="mLeft"><button data-open="aimesh" id="mMesh"><span class="orb"><span class="ic " data-i="wireless"></span></span><b class="tt">AiMesh 節點</b><span class="on"><span class="cap" id="mMeshSt"></span><strong id="mMeshN"></strong></span></button><button data-open="usb" id="mUsb"><span class="orb"><span class="ic " data-i="usb"></span></span><b class="tt">USB</b><span class="on"><span class="cap" id="mUsbSt"></span><strong id="mUsbN"></strong></span></button></div>
+          <button class="nt tile" data-open="clients" id="mCli"><span class="orb"><span class="ic " data-i="devices"></span></span><b class="tt">用戶端</b><span class="on"><span class="cap">線上</span><strong id="mCliN"></strong></span><span class="mix" id="mMix"></span><span class="mixl"><span><i class="dot d1"></i>有線 <b id="mWd"></b></span><span><i class="dot d2"></i>無線 <b id="mWl"></b></span></span></button></div>
+      </section>
+      <section class="card" id="devCard" aria-label="裝置資訊">
+        <div class="shot" id="shot"></div>
+        <div class="dinfo"><div class="dhead"><b class="dn" data-model></b><span class="st" id="devSt"></span></div><p class="cap" id="prodSub"></p><dl class="info" id="prodRows"></dl></div>
       </section>
       <section class="card health" id="health" aria-label="網路健康度"><div class="hring"><div class="ring"><svg viewBox="0 0 180 180" id="hRing" aria-hidden="true"></svg><div><strong id="hN"></strong><span class="cap" id="hT"></span></div></div><dl id="hC"></dl></div><div class="hside"><div id="verdict" aria-live="polite"></div><ul id="checks"></ul></div></section>
       <section class="card metrics" id="metrics" aria-label="關鍵網路數據"></section>
@@ -67,14 +70,6 @@ document.documentElement.dataset.color=[q,c].find(x=>x==='rog'||x==='blue')||'ro
     </div>
 
     <div class="grid" id="grid">
-      <section class="card" data-card="網路拓撲" data-span="2" id="topo">
-        <div class="head"><h2>網路拓撲</h2><span class="grow"></span><button class="btn ghost" data-open="aimesh"><span class="ic s16" data-i="wireless"></span>AiMesh 節點 <b id="meshN">0</b></button>
-          <div class="anchor nodefind" id="nodeFind" hidden><input class="field sm" id="nodeQ" placeholder="尋找節點" aria-label="尋找節點" list="nodeList"><datalist id="nodeList"></datalist></div>
-          <div class="zoom" id="zoom"><button class="icon-btn sm" data-z="out" aria-label="縮小" title="縮小"><svg class="svgi" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="icon-btn sm" data-z="in" aria-label="放大" title="放大"><svg class="svgi" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button class="icon-btn sm" data-z="fit" aria-label="符合畫面" title="符合畫面"><svg class="svgi" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
-        <div class="canvas" id="canvas"><div class="world" id="world"></div></div>
-        <div class="legend"><span><svg width="24" height="8"><path d="M0 4h24"/></svg>有線</span><span><svg width="24" height="8"><path d="M0 4h24" stroke-dasharray="4 4"/></svg>無線</span><span class="c-ok"><i class="dot"></i>良好</span><span class="c-warn"><i class="dot"></i>普通</span><span class="c-poor"><i class="dot"></i>不佳</span><span class="c-off"><i class="dot"></i>離線或未知</span></div>
-        <div class="netbar"><div class="ssid"><span class="ic s20" data-i="wifi_on"></span><div><b id="ssid"></b><span class="cap">主網路 · 1/1 啟用 · <span id="ssidN"></span> 台無線裝置</span></div><button class="icon-btn sm" data-open="network" aria-label="開啟網路設定" title="網路設定"><span class="ic s16" data-i="next"></span></button></div><div class="chips" id="bandChips" role="group" aria-label="頻段開關"></div></div>
-      </section>
       <section class="card" data-card="乙太網路連接埠" id="portCard">
         <div class="head"><h2>連接埠</h2><span class="cap" id="portSum"></span><span class="grow"></span><div class="seg" id="portView" role="radiogroup" aria-label="檢視方式" hidden><button role="radio" data-v="grid">圖示</button><button role="radio" data-v="list">清單</button></div></div>
         <input class="field sm" id="portQ" placeholder="尋找連接埠或裝置" aria-label="尋找連接埠或裝置" hidden>
@@ -133,6 +128,6 @@ document.documentElement.dataset.color=[q,c].find(x=>x==='rog'||x==='blue')||'ro
 <aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
 <div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="asus2027/v2.js?v=3"></script>
+<script src="asus2027/v2.js?v=5"></script>
 </body>
 </html>
