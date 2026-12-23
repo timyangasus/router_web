@@ -20,12 +20,11 @@ const usbPorts=()=>[port('u2','USB 2.0','USB',480),port('u3','USB 3.0','USB',500
 // Any other count is generated for the test mode. 12 ports and up end with two SFP+ ports.
 function makePorts(n){const dev=['','AT01','ASUS','','aiboard-5560','AS-202T'];return Array.from({length:n},(_,i)=>i===0?port('p0','WAN','WAN',2500,2500,'網際網路',true):n>=12&&i>=n-2?port('p'+i,'SFP+ '+(i-n+3),'SFP+',10000,i===n-2?10000:0,i===n-2?'上層交換器':''):port('p'+i,'LAN '+i,'LAN',i%4===1?2500:1000,dev[i%6]?1000:0,dev[i%6]))}
 const PRODUCTS={
-  be19000ai:{name:'GT-BE19000AI',mac:'00:00:5E:00:53:1A',sub:'ROG 電競路由器',img:'asus2027/img/gt-be19000ai.webp',aura:true,ports:basePorts,usb:usbPorts},
-  two:{name:'範例機型 A',mac:'00:00:5E:00:53:2A',sub:'2 埠路由器（測試用規格）',ports:()=>makePorts(2),usb:()=>[]},
-  switch16:{name:'範例機型 B',mac:'00:00:5E:00:53:3A',sub:'16 埠路由器（測試用規格）',ports:()=>makePorts(16),usb:usbPorts}
+  be19000ai:{name:'ROG Rapture GT-BE19000AI',mac:'00:00:5E:00:53:1A',sub:'ROG 電競路由器',img:'asus2027/img/gt-be19000ai.webp',aura:true,ports:basePorts,usb:usbPorts},
+  bn98:{name:'ROG Rapture GT-BN98',mac:'00:00:5E:00:53:3A',sub:'ROG 電競路由器',img:'asus2027/img/gt-bn98.webp',ports:()=>makePorts(16),usb:usbPorts}
 };
 let P=PRODUCTS.be19000ai; // MAC addresses are from the documentation range, not real devices
-const S={chat:[],typing:false,wan:true,live:true,usb:true,label:'sda1',ssid:'ASUS_E8',mesh:[],detect:true,band:0,range:1,hist:0,aura:true,mode:0,modeAt:0,net:'warning',busy:false,lat:3.9,loss:0,
+const S={chat:[],typing:false,wan:true,live:true,usb:true,label:'sda1',ssid:'ASUS_E8',mesh:[],detect:true,band:0,range:1,hist:0,aura:true,mode:0,modeAt:0,net:'normal',busy:false,lat:3.9,loss:0,
   ports:P.ports(),usbp:P.usb(),portView:null,t0:Date.now()-(12*24+7)*36e5,
   bands:[['2.4G','2.4 GHz',true],['5G','5 GHz',true],['6G-1','6 GHz-1',true],['6G-2','6 GHz-2',true]],mlo:true,
   opt:{qoe:true,qoeMode:'遊戲',vpn:false,vpnType:'WireGuard',ta:true,ap1:true,ap2:true,ap3:true,boost:'AT01',boostOn:false,guest:true,upd:true,led:true,op:'無線路由器模式'}};
@@ -115,13 +114,13 @@ function drawHealth(){
   const rows=[['操作模式',S.opt.op],['韌體版本',unk?'—':'3.0.0.6.102（示範）'],['已運作',unk?'—':upt()]];
   $('prodRows').innerHTML=rows.map(r=>`<div class="kv"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
   $('devMac').textContent='MAC '+P.mac;$('devInfo').innerHTML=[['裝置狀態',unk?stat('unknown','無法取得狀態'):stat('good','運作中')],...rows].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join(''); // layout 2 shows these in the health card
-  drawRing();drawMap();drawMetrics()}
+  drawRing(R);drawMap();drawMetrics()}
 const upt=()=>{const h=Math.floor((Date.now()-S.t0)/36e5);return h?`${Math.floor(h/24)} 天 ${h%24} 小時`:'不到 1 小時'};
 const rate=v=>v>=1000?[(v/1000).toFixed(2),'Gbps']:[v<10?v.toFixed(1):Math.round(v),'Mbps'];
-/* Health ring: every monitored item (internet, clients, AiMesh nodes, connected ports) counted once, so it is a count and not a score. */
-function drawRing(){
+/* Health ring: counts the rows of the list beside it, so the two always agree. Rows not in use are left out. It is a count, not a score. */
+function drawRing(rows){
   const unk=S.net==='unknown',c=[0,0,0],add=q=>{if(q!=='unused')c[q==='critical'||q==='offline'?2:q==='poor'?1:0]++};
-  if(!unk){add(netQ());online().forEach(x=>add(S.wan?sigQ(x):'offline'));S.mesh.forEach(m=>add(m.q));S.ports.forEach(p=>p.link&&add('good'))}
+  if(!unk)rows.forEach(r=>add(r[2]));
   const n=c[0]+c[1]+c[2],R=76,C=2*Math.PI*R,G=n&&c.filter(Boolean).length>1?20:0,w=c.map(v=>v?Math.max(v/n,.07):0),sum=w.reduce((a,b)=>a+b,0)||1;let at=0;
   if(!$('hRing').firstChild)$('hRing').innerHTML='<defs><linearGradient id="hg0" x1="1" y1="0" x2="0" y2="1"><stop stop-color="var(--ring-a)"/><stop offset=".55" stop-color="var(--ring-b)"/><stop offset="1" stop-color="var(--ring-c)"/></linearGradient><linearGradient id="hg1"><stop stop-color="#f2c14b"/><stop offset="1" stop-color="#fb8a3c"/></linearGradient><linearGradient id="hg2"><stop stop-color="#ff8aa0"/><stop offset="1" stop-color="#d81b52"/></linearGradient></defs><circle class="tr" cx="90" cy="90" r="76"/>'+[0,1,2].map(i=>`<circle class="sg" cx="90" cy="90" r="76" stroke="url(#hg${i})"/>`).join('');
   qa('.sg',$('hRing')).forEach((e,i)=>{const L=w[i]/sum*C,len=Math.max(L-G,.1);e.style.opacity=w[i]?1:0;e.style.strokeDasharray=`${G?len:L} ${C}`;e.style.strokeDashoffset=-(at+G/2);at+=L});
@@ -150,14 +149,14 @@ $('metrics').innerHTML=[['下載','traffic','d1'],['上傳','traffic','d2'],['�
 let step=false; // true while a one-second beat is being drawn: lines then slide in instead of jumping
 function spark(el,a,tone){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const n=a.length,m=Math.max(...a)*1.15||1,dx=W/(n-2),pt=a.map((v,i)=>`${(i*dx-(step?0:dx)).toFixed(1)},${(H-2-(H-4)*v/m).toFixed(1)}`).join(' ');
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=`<g class="${step?'slide':''}" style="--dx:${-dx}px;color:var(--${tone})"><polyline points="${pt}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></g>`}
+/* Water in the layout 2 product banner: it runs towards the router while data comes in, higher with a faster download, flat without a connection. */
 function drawMetrics(){
   const no=S.net==='unknown',b=[...$('metrics').children],set=(i,h)=>{const e=b[i].querySelector('.v');if(e.innerHTML!==h)e.innerHTML=h},v=(n,u)=>S.busy?'<span class="skel"></span>':no?'—':`${n}<small>${u}</small>`;
   set(0,v(...rate(last(down))));set(1,v(...rate(last(up))));set(2,S.wan?v(last(lat)<100?last(lat).toFixed(1):Math.round(last(lat)),'ms'):'—');
   [[down,'d1'],[up,'d2'],[lat,'d3']].forEach(([a,t],i)=>spark(b[i].querySelector('.spark'),no||(i===2&&!S.wan)?Array(20).fill(0):a.slice(-22),t));
-  [cpu,ram].forEach((a,i)=>{const x=last(a),C=2*Math.PI*44;b[3+i].querySelector('b').textContent=no?'—':pct(x);b[3+i].querySelector('.sg').style.strokeDasharray=`${no?0:x/100*C} ${C}`});
-  qa('#mIo b').forEach((e,i)=>e.textContent=no?'—':rate(last(i?up:down)).join(' '))}
+  [cpu,ram].forEach((a,i)=>{const x=last(a),C=2*Math.PI*44;b[3+i].querySelector('b').textContent=no?'—':pct(x);b[3+i].querySelector('.sg').style.strokeDasharray=`${no?0:x/100*C} ${C}`})}
 function drawProduct(){
-  qa('[data-model]').forEach(e=>e.textContent=P.name);$('prodSub').textContent=P.sub;D.title='網路地圖 · '+P.name;
+  qa('[data-model]').forEach(e=>e.innerHTML=esc(P.name).replace(/^(ROG Rapture) (.+)$/,'<span class="ser">$1</span> <span class="nb">$2</span>'));$('devCard').classList.toggle('series',P.name.startsWith('ROG Rapture '));$('prodSub').textContent=P.sub;D.title='網路地圖 · '+P.name;
   $('shot').innerHTML=P.img?`<img src="${P.img}" alt="${P.name} 產品圖" width="434" height="314">`:`<div class="ph">${icon('wireless','')}產品圖待補</div>`;
   $('auraCard').dataset.no=P.aura?'':'1';$('usbCard').dataset.no=S.usbp.length?'':'1'}
 
@@ -353,7 +352,7 @@ $('clearBtn').onclick=()=>dialog({t:'清除圖表紀錄？',p:'系統資訊與�
 const stamp=()=>$('updated').textContent=hms(new Date());
 function tick(){if(S.net==='unknown')return;shift(cpu,last(cpu));shift(ram,last(ram));const b=Math.random()<.2,ok=S.wan;shift(use,ok?(b?rnd(3,8):rnd(.2,1.6)):0);shift(wlN,+$('nWl').textContent);
   if(S.detect&&!S.hist){const g=insData(),[a,c,r]=BASE[S.band];shift(g[0],rnd(a,c));shift(g[1],rnd(r*.75,r*1.15))}drawAll();drawMetrics();stamp()}
-function retry(){S.busy=true;drawMetrics();setTimeout(()=>{S.busy=false;if(S.net==='unknown'){S.net='warning';syncDemo()}drawEvery();stamp();toast('已更新')},900)}
+function retry(){S.busy=true;drawMetrics();setTimeout(()=>{S.busy=false;if(S.net==='unknown'){setNet('normal');syncDemo()}drawEvery();stamp();toast('已更新')},900)}
 $('refreshBtn').onclick=()=>{if(S.net==='unknown'){retry();return}S.busy=true;drawMetrics();setTimeout(()=>{S.busy=false;tick()},700);runDns();toast('已更新')};
 $('liveTg').onclick=()=>{S.live=!S.live;setSw($('liveTg'),S.live);drawAll()};
 function drawAll(){sys.draw();tr.draw();ins.draw()}
@@ -498,12 +497,15 @@ function drawEvery(){drawProduct();syncCards();drawClients();drawDns();drawUsb()
 function setNet(v){S.net=v;S.wan=v!=='offline';if(!S.wan)down[down.length-1]=up[up.length-1]=0;const bad=v==='critical';S.lat=bad?486:3.9;S.loss=bad?12:0;clients[6].rssi=v==='normal'?-62:-76;S.mesh.forEach((m,i)=>m.q=mkMesh(S.mesh.length)[i].q)}
 function syncDemo(){if($('demo'))$('demo').querySelector('[name=net]').value=S.net}
 {
-  const F={product:[['be19000ai','GT-BE19000AI'],['two','範例 A（2 埠）'],['switch16','範例 B（16 埠）']],ports:['預設',1,2,4,6,8,12,16,24],mesh:[0,1,2,4,8,16],ssid:['預設',3,4,5,6,8],net:[['normal','正常'],['warning','警示'],['critical','嚴重異常'],['offline','中斷'],['unknown','未知']]},L={product:'產品',ports:'連接埠數',mesh:'節點數',ssid:'網路名稱數',net:'網路狀態'};
-  const dflt=k=>k==='net'?'warning':String([F[k][0]].flat()[0]);
+  const F={product:[['be19000ai','ROG Rapture GT-BE19000AI'],['bn98','ROG Rapture GT-BN98（16 埠）']],ports:['預設',1,2,4,6,8,12,16,24],mesh:[0,1,2,4,8,16],ssid:['預設',3,4,5,6,8],net:[['normal','正常'],['warning','警示'],['critical','嚴重異常'],['offline','中斷'],['unknown','未知']]},L={product:'產品',ports:'連接埠數',mesh:'節點數',ssid:'網路名稱數',net:'網路狀態'};
+  const dflt=k=>String([F[k][0]].flat()[0]);
   const apply=()=>{const v=k=>$('demo').querySelector(`[name=${k}]`).value;P=PRODUCTS[v('product')];const n=+v('ports');S.ports=n?makePorts(n):P.ports();S.usbp=P.usb();S.portView=null;$('portQ').value='';S.mesh=mkMesh(+v('mesh'));S.ssids=+v('ssid')||0;setNet(v('net'));drawEvery();
     try{const u=new URL(location.href);u.searchParams.delete('demo');Object.keys(F).forEach(k=>v(k)===dflt(k)?u.searchParams.delete(k):u.searchParams.set(k,v(k)));history.replaceState(null,'',u)}catch(e){}};
   D.body.insertAdjacentHTML('beforeend',`<details class="demo" id="demo"><summary title="測試模式：切換模擬資料">測試<span>模式</span></summary>${Object.keys(F).map(k=>`<label>${L[k]}<select name="${k}">${F[k].map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${a}">${b}</option>`}).join('')}</select></label>`).join('')}</details>`);
   Object.keys(F).forEach(k=>{const s=$('demo').querySelector(`[name=${k}]`),q=URLP.get(k);s.value=dflt(k);if(q&&[...s.options].some(o=>o.value===q))s.value=q});
   $('demo').onchange=apply;apply();
+  // A click anywhere else, or Esc, folds the panel
+  D.addEventListener('pointerdown',e=>{if(!$('demo').contains(e.target))$('demo').open=false});
+  $('demo').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('demo').open){e.stopPropagation();$('demo').open=false;$('demo').querySelector('summary').focus()}});
 }
 drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);applyTheme(D.documentElement.dataset.theme);applyLayout(D.documentElement.dataset.layout);setTr('rate');drawEvery();

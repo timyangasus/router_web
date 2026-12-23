@@ -14,7 +14,7 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="asus2027/v2.css?v=44">
+<link rel="stylesheet" href="asus2027/v2.css?v=56">
 </head>
 <body>
 <header class="top">
@@ -38,7 +38,7 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
   <nav class="side" id="nav" aria-label="主選單"></nav>
   <main id="main">
     <div class="page-head">
-      <div><h1>網路地圖</h1><p class="cap">上次更新 <span id="updated"></span><span class="tag"><b id="ver">V2.44</b></span></p></div>
+      <div><h1>網路地圖</h1><p class="cap">上次更新 <span id="updated"></span><span class="tag"><b id="ver">V2.56</b></span></p></div>
       <div class="tools">
         <div class="anchor"><button class="icon-btn" id="addBtn" aria-label="選擇卡片" title="選擇卡片" aria-expanded="false"><span class="ic s20" data-i="add"></span></button><ul class="popup" id="cardMenu" hidden></ul></div>
         <div class="anchor"><button class="icon-btn" id="dataBtn" aria-label="資料紀錄" title="資料紀錄" aria-expanded="false"><span class="ic s20" data-i="harddrive"></span></button><div class="popup" id="dataMenu" hidden><button class="row" id="exportBtn">匯出目前數據（JSON）</button><button class="row" id="clearBtn">清除圖表紀錄</button></div></div>
@@ -48,13 +48,13 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 
     <div class="hero">
       <div class="lcol">
-      <section class="card" id="devCard" aria-label="裝置資訊">
+      <section class="card" id="devCard" aria-label="裝置資訊"><div class="dots" aria-hidden="true"><i></i><i></i></div>
         <div class="shot" id="shot"></div>
         <div class="dinfo"><div class="dhead"><b class="dn" data-model></b><span class="st" id="devSt"></span></div><p class="cap" id="prodSub"></p><p class="cap mac" id="devMac"></p><dl class="info" id="prodRows"></dl></div>
       </section>
       <section class="card map" id="map" aria-label="網路地圖">
         <h3>WAN 狀態</h3>
-        <div class="nt wan" id="mWan"><button class="cover" data-open="wan" aria-label="主要 WAN 詳細資訊"></button><span class="orb lg"><span class="ic " data-i="language"></span></span><div class="tx"><span class="cap">網際網路狀態</span><span id="mWanSt"></span><span class="cap">WAN IP</span><b id="mWanIp"></b><button class="ddns" data-open="ddns">DDNS</button></div><div class="io" id="mIo"><span><i class="dot d1"></i><span class="cap">下載</span><b></b></span><span><i class="dot d2"></i><span class="cap">上傳</span><b></b></span></div></div>
+        <div class="nt wan" id="mWan"><button class="cover" data-open="wan" aria-label="主要 WAN 詳細資訊"></button><span class="orb lg"><span class="ic " data-i="language"></span></span><div class="tx"><span class="cap">網際網路狀態</span><span id="mWanSt"></span></div><div class="wip"><span class="cap">WAN IP</span><b id="mWanIp"></b><button class="ddns" data-open="ddns">DDNS</button></div></div>
         <div class="join"><h3>網路</h3><i class="flow" aria-hidden="true"></i></div>
         <div class="group"><button class="nt tile" data-open="network" id="mMain"><span class="orb"><span class="ic " data-i="wifi_on"></span><span class="wbadge" id="mMlo">WiFi 8</span></span><b class="tt">主網路 (<span id="mMainN"></span>)</b><span class="th cap"><span>SSID</span><span>用戶端</span></span><span class="rows" id="mMainL"></span></button>
           <button class="nt tile" data-open="network" id="mGuest"><span class="orb"><span class="ic " data-i="wifi_on"></span></span><b class="tt">訪客網路 (<span id="mGuestN"></span>)</b><span class="th cap"><span>SSID</span><span>用戶端</span></span><span class="rows" id="mGuestL"></span></button></div>
@@ -131,6 +131,6 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
 <div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="asus2027/v2.js?v=44"></script>
+<script src="asus2027/v2.js?v=56"></script>
 </body>
 </html>

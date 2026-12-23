@@ -149,7 +149,7 @@ h1{font:var(--type-page) var(--font);letter-spacing:.01em}.page-head .cap{displa
 .cover{position:absolute;inset:0;border-radius:inherit}
 .wan{align-items:center;gap:20px;padding:12px 20px}.wan .tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}.wan .st{font-size:16px;line-height:22px;margin-bottom:3px}.wan .tx b{font-size:15px;line-height:20px}
 .ddns{position:relative;margin-top:3px;font-size:13px;line-height:20px;text-decoration:underline;text-underline-offset:3px}.ddns:hover{color:var(--color-accent-hover)}
-.io{display:grid;gap:8px;flex:none}.io>span{display:grid;grid-template-columns:8px auto;align-items:center;gap:0 8px}.io b{grid-column:2;min-width:76px;font-size:15px;line-height:20px}
+
 .join{position:relative;flex:1 0 32px;display:flex;align-items:flex-end;padding-bottom:4px}.flow{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:color-mix(in srgb,var(--line) 85%,transparent);overflow:hidden}
 .flow::after{content:"";position:absolute;left:0;top:-16px;width:2px;height:16px;background:linear-gradient(transparent,var(--spark));animation:flow 1.2s linear infinite}@keyframes flow{to{top:100%}}
 [data-flow=bad] .flow::after{animation-duration:3s}[data-flow=off] .flow{background:var(--color-border)}[data-flow=off] .flow::after{display:none}
@@ -285,7 +285,7 @@ details summary{padding:8px 0;color:var(--color-text-secondary);cursor:pointer}
   .popup.wide,.themes{position:fixed;left:8px;right:8px;top:58px;width:auto}
   .side{display:none}.nav-open .side,.nav-min.nav-open .side{display:flex;position:fixed;z-index:34;top:56px;left:0;bottom:0;width:264px;box-shadow:24px 0 60px var(--sh)}.nav-open .menu-item span:last-child{display:block!important}.nav-open .menu-item,.nav-min.nav-open .menu-item{justify-content:flex-start;width:100%;height:44px;padding:0 12px}
   main{padding:16px 14px 32px}h1{font-size:24px;line-height:32px}.hero{margin-bottom:14px}.hero,.grid{gap:14px}.card{padding:16px}
-  .page-head .tag{margin-left:0}.map{padding:12px}.wan{gap:12px;padding:12px}.orb.lg{width:60px;height:60px}.io b{min-width:64px;font-size:13px}.group{gap:8px;padding:8px}.tile:not(.two){padding:12px 10px}
+  .page-head .tag{margin-left:0}.map{padding:12px}.wan{gap:12px;padding:12px}.orb.lg{width:60px;height:60px}.group{gap:8px;padding:8px}.tile:not(.two){padding:12px 10px}
   .health{flex-direction:column;align-items:stretch;container-type:normal}.hring{width:auto}
   .metrics{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}.metrics>*{grid-column:span 2}.gauge{grid-column:span 3!important}.metrics>:nth-child(4){border-left:0}.metrics .v{font-size:21px}
   .insum{grid-template-columns:repeat(2,minmax(0,1fr))}.insum>*{padding:10px 12px;flex-wrap:wrap;gap:4px 10px}.drawer{top:56px;width:100vw}#checks .cap{display:none}#checks b{flex:1}.demo[open]{width:200px}.ports[data-m=dense]{--pw:88px}.netbar{gap:14px}
@@ -294,7 +294,7 @@ details summary{padding:8px 0;color:var(--color-text-secondary);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}main{scroll-behavior:auto}}
 
 /* Network Map is the lead element: larger type and icons where there is room */
-@media (min-width:1360px){.map h3{font-size:14px}.wan{gap:26px;padding:14px 26px}.orb.lg{width:88px;height:88px}.orb.lg .ic{zoom:1.6}.wan .st{font-size:19px;line-height:25px}.wan .tx b{font-size:18px;line-height:24px}.io b{min-width:92px;font-size:18px;line-height:24px}
+@media (min-width:1360px){.map h3{font-size:14px}.wan{gap:26px;padding:14px 26px}.orb.lg{width:88px;height:88px}.orb.lg .ic{zoom:1.6}.wan .st{font-size:19px;line-height:25px}.wan .tx b{font-size:18px;line-height:24px}
   .orb{width:50px;height:50px}.orb .ic{zoom:1.15}.tt{font-size:15px}.rw b{font-size:15px;line-height:20px}.rw>span:last-child{font-size:16px;font-weight:600}.on strong{font-size:30px}.two .on strong{font-size:26px;line-height:32px}#mCli .orb{width:68px;height:68px}#mCli .on strong{font-size:46px;line-height:54px}.mix{height:8px}.mixl{font-size:13px}
   .health{gap:18px;padding:14px 18px}.hring{width:148px}.hring .ring{width:142px;height:142px}.hring strong{font-size:36px;line-height:40px}}
 @media (min-width:1360px) and (max-height:920px){.wan{padding:9px 22px}.orb.lg{width:76px;height:76px}.orb{width:42px;height:42px}.tile:not(.two){padding:8px 14px}.two>button{padding:5px 12px}.tt{margin-top:6px}.two .on strong{font-size:22px;line-height:26px}#mCli .orb{width:60px;height:60px}}
@@ -371,13 +371,52 @@ details summary{padding:8px 0;color:var(--color-text-secondary);cursor:pointer}
 [data-layout="2"][data-theme=light] #devCard::before{background:radial-gradient(46% 120% at 27% 20%,#fff,transparent),linear-gradient(110deg,color-mix(in srgb,var(--g1) 30%,#fff),color-mix(in srgb,var(--g3) 24%,#fff))}
 [data-layout="2"] #devCard::after{inset:34px 0 0;border-radius:14px}
 [data-layout="2"] #devCard .shot{position:relative;flex:none;width:46%;max-width:226px;margin:0}
-[data-layout="2"] .shot::before,[data-layout="2"] .shot::after{content:"";position:absolute;z-index:-1;left:50%;top:58%;width:56%;aspect-ratio:1;margin:-28% 0 0 -28%;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lift) 46%,transparent);opacity:0;animation:wave 4.8s ease-out infinite}[data-layout="2"] .shot::after{animation-delay:2.4s}
 [data-layout="2"] .shot img{animation:float 6s ease-in-out infinite}
-@keyframes wave{0%{transform:scale(.6);opacity:0}25%{opacity:.5}100%{transform:scale(1.3);opacity:0}}@keyframes float{50%{transform:translateY(-5px)}}
-@media (prefers-reduced-motion:reduce){[data-layout="2"] .shot img,[data-layout="2"] .shot::before,[data-layout="2"] .shot::after{animation:none}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){[data-layout="2"] .shot img{animation:none}}
 [data-layout="2"] .dinfo{flex:1;min-width:0;padding-top:34px}[data-layout="2"] #devCard .dn{font-size:20px;line-height:28px}[data-layout="2"] :is(#devSt,#prodSub,#prodRows){display:none}[data-layout="2"] .mac{display:block;margin:2px 0 0;color:var(--color-text-secondary)}
 [data-layout="2"] .health{flex-wrap:wrap;align-content:center;row-gap:12px}[data-layout="2"] .hside{flex:1 1 200px}
 [data-layout="2"] #devInfo{display:grid;flex:0 0 100%;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 16px;padding-top:12px;border-top:1px solid var(--hair)}#devInfo dt{font:var(--type-support) var(--font);color:var(--color-text-secondary)}#devInfo dd{font-weight:600;font-size:13px;line-height:20px;white-space:nowrap}#devInfo .st{font-size:13px}
 @media (min-width:901px) and (max-width:1279px),(max-width:640px){[data-layout="2"] #devInfo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){[data-layout="2"] .health{flex-wrap:nowrap}[data-layout="2"] #devInfo{flex:none;width:100%}[data-layout="2"] .hside{flex:none}[data-layout="2"] #devCard{gap:14px;padding:0 14px 8px}[data-layout="2"] #devCard .dn{font-size:17px}}
 @media (min-width:1280px) and (max-height:920px){[data-layout="2"] #devCard{margin-bottom:8px;padding-bottom:4px}[data-layout="2"] #devCard .shot{max-width:200px}}
+/* Layout 2 health card in two columns: checks on the left, device details stacked on the right. Narrow cards keep the details underneath.
+   On wide cards each result sits right after its name and the list stops growing, so nothing drifts apart */
+@container (min-width:500px){
+  [data-layout="2"] .hside{flex:1 1 180px}
+  [data-layout="2"] #devInfo{flex:0 0 auto;align-self:stretch;grid-template-columns:auto;align-content:center;justify-content:start;gap:14px;padding:0 0 0 16px;border-top:0;border-left:1px solid var(--hair)}
+}
+@container (min-width:580px){[data-layout="2"] #devInfo{min-width:148px;padding-left:20px;gap:16px}}
+@container (max-width:699px){[data-layout="2"] #checks .cap{display:none}[data-layout="2"] #checks b{flex:1}}
+@container (min-width:700px){[data-layout="2"] #checks b{flex:0 0 96px}[data-layout="2"] #checks .cap{text-align:left}}
+@container (min-width:760px){[data-layout="2"] .hside{flex:0 1 370px}[data-layout="2"] #devInfo{flex:1 0 180px;padding-left:36px;gap:20px}[data-layout="2"] #devInfo dd{font-size:14px}}
+.two .on .cap,#mCli .on .cap{white-space:nowrap}
+@media (min-width:901px) and (max-width:1179px){.two .on{gap:4px}.two .on strong{font-size:17px}.two>button{column-gap:8px}}
+/* WAN tile: large status on the left, address on the right of a divider. Rates live with their charts in the key numbers card */
+.wan .tx{gap:2px}.wan .st{margin:0;gap:7px;font-size:18px;line-height:26px;font-weight:600;white-space:nowrap}.wan .st svg{width:20px;height:20px}
+.wip{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-start;align-self:center;gap:1px;padding:6px 0 6px 20px;border-left:1px solid var(--hair)}.wip b{font-size:15px;line-height:22px;white-space:nowrap}
+.map .wan{min-height:104px}
+@media (min-width:1180px){.wan .st{font-size:21px;line-height:30px}}
+@media (min-width:1360px){.wan .st{font-size:25px;line-height:34px}.wan .st svg{width:25px;height:25px}.wip{padding-left:30px;min-width:172px}.wip b{font-size:18px;line-height:26px}.map .wan{min-height:112px}}
+@media (min-width:901px) and (max-width:1359px),(max-width:640px){.wan{gap:14px}.wan .orb.lg{width:56px;height:56px}.wip{padding-left:14px}}
+@media (max-width:1359px){.wip{box-sizing:border-box;min-width:116px}}
+/* Dot matrix in the product banner (layout 2): a soft light travels towards the router while data comes in */
+.dots{display:none}
+[data-layout="2"] .dots{display:block;position:absolute;z-index:-1;inset:34px 0 0;border-radius:14px;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 58%,#000 96%);mask-image:linear-gradient(90deg,transparent 58%,#000 96%)}
+.dots i{position:absolute;inset:0;background:radial-gradient(circle,var(--lift) .6px,transparent 1.1px) 0 0/8px 8px;opacity:.13}
+.dots i:last-child{opacity:.42;-webkit-mask:linear-gradient(100deg,transparent 38%,#000 50%,transparent 58%) 0 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 38%,#000 50%,transparent 58%) 0 0/300% 100% no-repeat;animation:signal 6s linear infinite}
+@keyframes signal{from{-webkit-mask-position:20% 0;mask-position:20% 0}to{-webkit-mask-position:80% 0;mask-position:80% 0}}
+.map[data-flow=off] .dots i:last-child{display:none}.map[data-flow=bad] .dots i:last-child{animation-duration:14s}
+/* Product names: series on a small line, model number large below it. The logo keeps its size and the model never splits */
+.nb{white-space:nowrap}.brand{flex:none;width:auto;min-width:190px}.brand .logo{flex:none}
+#devCard .dn .ser{display:block;font-size:13px;line-height:18px;font-weight:500;color:var(--color-text-secondary)}#devCard.series #prodSub{display:none}#devCard.series .dhead{align-items:flex-end}
+@media (max-width:1180px){.brand{min-width:0}}
+@media (max-width:900px){.brand .ser{display:none}}
+/* Larger device name */
+[data-layout="2"] #devCard .dn{font-size:28px;line-height:34px}[data-layout="2"] #devCard .dn .ser{font-size:14px;line-height:20px}[data-layout="2"] .mac{margin-top:4px}
+@media (min-width:1600px){[data-layout="2"] #devCard .dn{font-size:32px;line-height:40px}[data-layout="2"] #devCard .dn .ser{font-size:15px}}
+@media (min-width:901px) and (max-width:1359px){[data-layout="2"] #devCard{gap:14px;padding-right:12px}[data-layout="2"] #devCard .dn{font-size:22px;line-height:28px}[data-layout="2"] #devCard .dn .ser{font-size:13px;line-height:18px}[data-layout="2"] .mac{margin-top:0}}
+@media (max-width:640px){[data-layout="2"] #devCard .dn{font-size:clamp(17px,5.2vw,26px);line-height:1.25}}
+@media (min-width:1360px){[data-layout="1"] #devCard .dn{font-size:22px;line-height:28px}}
+/* Test panel: room for the full product name, labels stay on one line */
+.demo[open]{width:min(312px,calc(100vw - 32px));box-sizing:border-box}.demo label{white-space:nowrap}.demo select{flex:0 1 204px;width:204px;min-width:0}
