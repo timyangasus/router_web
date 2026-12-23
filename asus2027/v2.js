@@ -267,7 +267,7 @@ function Chart(box,legend,o){
     const A=o.series,n=A[0].data.length;if(o.legend)o.legend(legend,A,st);
     if(S.net==='unknown'||A.every(q=>q.data.every(v=>!v))){box.innerHTML=`<div class="empty">${S.net==='unknown'?'無法取得資料':'正在收集資料'}</div>`;return}
     const L=o.left,R=W-(o.right||8),T=14,B=H-26,x=i=>L+(R-L)*(n>1?i/(n-1):0),y=(v,q)=>B-(B-T)*Math.min(v/q.max,1),at=st.at==null?n-1:Math.min(st.at,n-1),k=o.ticks;let s='<defs>';
-    A.forEach((q,i)=>s+=`<linearGradient id="${box.id}g${i}" x2="0" y2="1"><stop stop-color="var(--${q.tone})" stop-opacity="${i===st.hi?.32:.12}"/><stop offset="1" stop-color="var(--${q.tone})" stop-opacity="0"/></linearGradient>`);s+='</defs>';
+    A.forEach((q,i)=>s+=`<linearGradient id="${box.id}g${i}" x2="0" y2="1"><stop stop-color="var(--${q.tone})" stop-opacity="${i===st.hi?.2:.08}"/><stop offset="1" stop-color="var(--${q.tone})" stop-opacity="0"/></linearGradient>`);s+='</defs>';
     for(let i=0;i<=k;i++){const yy=B-(B-T)*i/k,a=A[0],b=A[1];s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--color-border-subtle)"/><text x="0" y="${yy+4}">${a.fmt(a.max*i/k)}</text>`;if(o.right>20)s+=`<text x="${R+8}" y="${yy+4}">${b.fmt(b.max*i/k)}</text>`}
     const pts=q=>q.data.map((v,i)=>x(i).toFixed(1)+','+y(v,q).toFixed(1)).join(' ');
     [...A.keys()].sort((a,b)=>(a===st.hi)-(b===st.hi)).forEach(i=>{const q=A[i],act=i===st.hi;s+=`<polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}" fill="url(#${box.id}g${i})"/><polyline points="${pts(q)}" fill="none" stroke="var(--${q.tone})" stroke-width="${act?2:1.5}" stroke-linejoin="round" opacity="${act?1:.7}"/>`});
