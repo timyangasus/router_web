@@ -13,7 +13,7 @@ const setSw=(e,v)=>e.setAttribute('aria-checked',!!v);
 let toastT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2600)}
 
 /* ---------- Data model ---------- */
-const URLP=new URLSearchParams(location.search),DEMO=URLP.get('demo')==='1';
+const URLP=new URLSearchParams(location.search);
 const port=(id,label,type,max,link=0,device='',wan=false)=>({id,label,type,max,link,status:link?'connected':'disconnected',device,wan}); // speeds in Mbps
 const basePorts=()=>[port('p0','WAN/LAN-1','WAN/LAN',10000,10000,'網際網路',true),port('p1','WAN/LAN-1','WAN/LAN',2500,0,'',true),port('p2','LAN-2','LAN',2500),port('p3','LAN-3','LAN',2500,2500,'AT01'),port('p4','LAN-4','LAN',2500,1000,'ASUS'),port('p5','LAN-5','LAN',1000),port('p6','LAN-6','LAN',10000,10000,'AS-202T')];
 const usbPorts=()=>[port('u2','USB 2.0','USB',480),port('u3','USB 3.0','USB',5000,5000,'Kingston HyperX Savage')];
@@ -50,8 +50,10 @@ const netQ=()=>S.net==='unknown'?'unknown':!S.wan?'offline':S.loss>=5||S.lat>=30
 
 /* ---------- Theme ---------- */
 const store_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function applyColor(c,save){D.documentElement.dataset.color=c;if(save)store_('rw-v2-color',c);qa('#themeMenu [data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c))}
-function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)store_('rw-v2-theme',t);qa('#themeMenu [data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t))}
+// Kept for this tab only, so a newly opened link always starts dark with the ROG colours. An address that names a theme would win on reload, so it is dropped.
+const keep=(k,v)=>{try{sessionStorage.setItem('rw-v2-'+k,v);const u=new URL(location.href);u.searchParams.delete(k);history.replaceState(null,'',u)}catch(e){}};
+function applyColor(c,save){D.documentElement.dataset.color=c;if(save)keep('color',c);qa('#themeMenu [data-c]').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===c))}
+function applyTheme(t,save){D.documentElement.dataset.theme=t;if(save)keep('theme',t);qa('#themeMenu [data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===t))}
 $('themeMenu').onclick=e=>{const b=e.target.closest('[data-c],[data-t]');if(b)b.dataset.c?applyColor(b.dataset.c,true):applyTheme(b.dataset.t,true)};
 
 /* ---------- Popups ---------- */
@@ -488,15 +490,16 @@ $('main').onclick=()=>D.body.classList.remove('nav-open');
 $('main').onscroll=()=>$('toTop').hidden=$('main').scrollTop<400;$('toTop').onclick=()=>$('main').scrollTop=0;
 function drawEvery(){drawProduct();syncCards();drawClients();drawDns();drawUsb();drawWan();drawAll();pack()}
 
-/* ---------- Test mode: ?demo=1&ports=2&mesh=0&net=warning&product=be19000ai. Nothing here shows without demo=1. ---------- */
+/* ---------- Test mode: always on in this prototype. The address keeps only what differs from the default, e.g. ?mesh=4&net=offline ---------- */
 function setNet(v){S.net=v;S.wan=v!=='offline';if(!S.wan)down[down.length-1]=up[up.length-1]=0;const bad=v==='critical';S.lat=bad?486:3.9;S.loss=bad?12:0;clients[6].rssi=v==='normal'?-62:-76;S.mesh.forEach((m,i)=>m.q=mkMesh(S.mesh.length)[i].q)}
-function syncDemo(){if(DEMO&&$('demo'))$('demo').querySelector('[name=net]').value=S.net}
-if(DEMO){
+function syncDemo(){if($('demo'))$('demo').querySelector('[name=net]').value=S.net}
+{
   const F={product:[['be19000ai','GT-BE19000AI'],['two','範例 A（2 埠）'],['switch16','範例 B（16 埠）']],ports:['預設',1,2,4,6,8,12,16,24],mesh:[0,1,2,4,8,16],ssid:['預設',3,4,5,6,8],net:[['normal','正常'],['warning','警示'],['critical','嚴重異常'],['offline','中斷'],['unknown','未知']]},L={product:'產品',ports:'連接埠數',mesh:'節點數',ssid:'網路名稱數',net:'網路狀態'};
+  const dflt=k=>k==='net'?'warning':String([F[k][0]].flat()[0]);
   const apply=()=>{const v=k=>$('demo').querySelector(`[name=${k}]`).value;P=PRODUCTS[v('product')];const n=+v('ports');S.ports=n?makePorts(n):P.ports();S.usbp=P.usb();S.portView=null;$('portQ').value='';S.mesh=mkMesh(+v('mesh'));S.ssids=+v('ssid')||0;setNet(v('net'));drawEvery();
-    try{const u=new URL(location.href);Object.keys(F).forEach(k=>u.searchParams.set(k,v(k)==='預設'?'':v(k)));history.replaceState(null,'',u)}catch(e){}};
-  D.body.insertAdjacentHTML('beforeend',`<details class="demo" id="demo"><summary>測試模式 · 模擬資料</summary>${Object.keys(F).map(k=>`<label>${L[k]}<select name="${k}">${F[k].map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${a}">${b}</option>`}).join('')}</select></label>`).join('')}</details>`);
-  Object.keys(F).forEach(k=>{const s=$('demo').querySelector(`[name=${k}]`),q=URLP.get(k);s.value=k==='net'?'warning':s.options[0].value;if(q&&[...s.options].some(o=>o.value===q))s.value=q});
+    try{const u=new URL(location.href);u.searchParams.delete('demo');Object.keys(F).forEach(k=>v(k)===dflt(k)?u.searchParams.delete(k):u.searchParams.set(k,v(k)));history.replaceState(null,'',u)}catch(e){}};
+  D.body.insertAdjacentHTML('beforeend',`<details class="demo" id="demo"><summary title="測試模式：切換模擬資料">測試<span>模式</span></summary>${Object.keys(F).map(k=>`<label>${L[k]}<select name="${k}">${F[k].map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${a}">${b}</option>`}).join('')}</select></label>`).join('')}</details>`);
+  Object.keys(F).forEach(k=>{const s=$('demo').querySelector(`[name=${k}]`),q=URLP.get(k);s.value=dflt(k);if(q&&[...s.options].some(o=>o.value===q))s.value=q});
   $('demo').onchange=apply;apply();
 }
 drawAura();full(false);drawIns();clock();stamp();mark('map');applyColor(D.documentElement.dataset.color);applyTheme(D.documentElement.dataset.theme);setTr('rate');drawEvery();

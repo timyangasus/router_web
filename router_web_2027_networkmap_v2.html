@@ -6,14 +6,14 @@
 <title>網路地圖 · GT-BE19000AI</title>
 <link rel="icon" href="data:,">
 <script>
-// ?color=rog|blue and ?theme=dark|light are read before first paint; the last choice is remembered.
-(()=>{const q=new URLSearchParams(location.search),g=k=>{try{return localStorage.getItem(k)}catch(e){}},d=document.documentElement.dataset,p=(k,a,z)=>[q.get(k),g('rw-v2-'+k)].find(x=>a.includes(x))||z;
+// ?color=rog|blue and ?theme=dark|light are read before first paint; a choice made in the menu lasts for this tab.
+(()=>{const q=new URLSearchParams(location.search),g=k=>{try{return sessionStorage.getItem(k)}catch(e){}},d=document.documentElement.dataset,p=(k,a,z)=>[q.get(k),g('rw-v2-'+k)].find(x=>a.includes(x))||z;
 d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark')})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="asus2027/v2.css?v=30">
+<link rel="stylesheet" href="asus2027/v2.css?v=33">
 </head>
 <body>
 <header class="top">
@@ -129,6 +129,6 @@ d.color=p('color',['rog','blue'],'rog');d.theme=p('theme',['dark','light'],'dark
 <aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
 <div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="asus2027/v2.js?v=30"></script>
+<script src="asus2027/v2.js?v=33"></script>
 </body>
 </html>
