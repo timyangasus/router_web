@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark" data-color="rog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>網路地圖 · GT-BE19000AI</title>
+<link rel="icon" href="data:,">
+<script>
+// ?color=rog|blue is read before first paint. V2 ships the dark theme first, so ?theme=light is accepted but stays dark.
+(()=>{const q=new URLSearchParams(location.search).get('color');let c;try{c=localStorage.getItem('rw-v2-color')}catch(e){}
+document.documentElement.dataset.color=[q,c].find(x=>x==='rog'||x==='blue')||'rog'})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="asus2027/v2.css?v=1">
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn" id="menuBtn" aria-label="收合選單" title="收合選單" aria-expanded="true"><span class="ic s20" data-i="menu"></span></button>
+  <div class="brand"><span class="logo" role="img" aria-label="ROG"></span><span data-model></span></div>
+  <div class="anchor search"><span class="ic s16" data-i="search"></span><input class="field" id="search" type="text" placeholder="搜尋功能、設定、裝置" aria-label="搜尋" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results"><button class="icon-btn sm" id="searchX" aria-label="清除搜尋" hidden><span class="ic s16" data-i="close"></span></button><div class="popup" id="results" role="listbox" hidden></div></div>
+  <div class="tools">
+    <span class="clock" id="clock"></span>
+    <button class="btn ghost" id="aiBtn" data-open="ai" title="AI 助理（概念）"><span class="ic s16" data-i="support"></span><span>AI 助理</span><small class="tag">概念</small></button>
+    <div class="anchor"><button class="icon-btn" id="bellBtn" aria-label="通知" title="通知" aria-expanded="false"><svg class="svgi" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.500l1.500 2h-15zM10 21h4"/></svg><i class="count" id="bellN" hidden></i></button><div class="popup wide" id="bellMenu" hidden></div></div>
+    <div class="anchor"><button class="icon-btn" id="themeBtn" aria-label="主題" title="主題" aria-expanded="false"><span class="ic s20" data-i="theme"></span></button>
+      <div class="popup themes" id="themeMenu" hidden>
+        <p class="cap" id="lMode">外觀</p><div class="opts" role="radiogroup" aria-labelledby="lMode"><button role="radio" aria-checked="true"><span class="ic s20" data-i="sleeping"></span>深色</button><button role="radio" aria-checked="false" disabled><span class="ic s20" data-i="screen-brightness"></span>淺色<small>製作中</small></button></div>
+        <p class="cap" id="lColor">配色</p><div class="opts" role="radiogroup" aria-labelledby="lColor"><button role="radio" data-c="rog"><span class="sw rog"></span>ROG 電競</button><button role="radio" data-c="blue"><span class="sw blue"></span>標準藍</button></div>
+      </div></div>
+    <div class="anchor"><button class="icon-btn" id="setBtn" aria-label="系統選單" title="系統選單" aria-expanded="false"><span class="ic s20" data-i="setting"></span></button>
+      <div class="popup" id="setMenu" hidden><div class="row"><span id="lLive">即時更新</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="lLive" id="liveTg"><i></i></button></div><button class="row" data-open="settings">設定</button><button class="row" id="rebootBtn">重新啟動</button><button class="row" id="logoutBtn">登出</button></div></div>
+  </div>
+</header>
+<div class="body">
+  <nav class="side" id="nav" aria-label="主選單"></nav>
+  <main id="main">
+    <div class="page-head">
+      <div><h1>網路地圖</h1><p class="cap">上次更新 <span id="updated"></span><span class="tag">原型 · 數值為示範資料</span></p></div>
+      <div class="tools">
+        <div class="anchor"><button class="icon-btn" id="addBtn" aria-label="選擇卡片" title="選擇卡片" aria-expanded="false"><span class="ic s20" data-i="add"></span></button><ul class="popup" id="cardMenu" hidden></ul></div>
+        <div class="anchor"><button class="icon-btn" id="dataBtn" aria-label="資料紀錄" title="資料紀錄" aria-expanded="false"><span class="ic s20" data-i="harddrive"></span></button><div class="popup" id="dataMenu" hidden><button class="row" id="exportBtn">匯出目前數據（JSON）</button><button class="row" id="clearBtn">清除圖表紀錄</button></div></div>
+        <button class="icon-btn" id="refreshBtn" aria-label="重新整理" title="重新整理"><span class="ic s20" data-i="refresh"></span></button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <section class="card product" aria-label="產品資訊"><div class="shot" id="shot"></div><div class="pinfo"><div class="pname"><span class="st" id="devSt"></span><h2 data-model></h2><p class="sub" id="prodSub"></p></div><dl id="prodRows"></dl></div></section>
+      <section class="card health" aria-label="網路健康度"><div id="verdict" aria-live="polite"></div><ul id="checks"></ul></section>
+    </div>
+    <section class="card metrics" id="metrics" aria-label="關鍵網路數據"></section>
+
+    <div class="grid" id="grid">
+      <section class="card" data-card="網路拓撲" data-span="2" id="topo">
+        <div class="head"><h2>網路拓撲</h2><span class="grow"></span><button class="btn ghost" data-open="aimesh"><span class="ic s16" data-i="wireless"></span>AiMesh 節點 <b id="meshN">0</b></button>
+          <div class="anchor nodefind" id="nodeFind" hidden><input class="field sm" id="nodeQ" placeholder="尋找節點" aria-label="尋找節點" list="nodeList"><datalist id="nodeList"></datalist></div>
+          <div class="zoom" id="zoom"><button class="icon-btn sm" data-z="out" aria-label="縮小" title="縮小"><svg class="svgi" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="icon-btn sm" data-z="in" aria-label="放大" title="放大"><svg class="svgi" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button class="icon-btn sm" data-z="fit" aria-label="符合畫面" title="符合畫面"><svg class="svgi" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div>
+        <div class="canvas" id="canvas"><div class="world" id="world"></div></div>
+        <div class="legend"><span><svg width="24" height="8"><path d="M0 4h24"/></svg>有線</span><span><svg width="24" height="8"><path d="M0 4h24" stroke-dasharray="4 4"/></svg>無線</span><span class="c-ok"><i class="dot"></i>良好</span><span class="c-warn"><i class="dot"></i>普通</span><span class="c-poor"><i class="dot"></i>不佳</span><span class="c-off"><i class="dot"></i>離線或未知</span></div>
+        <div class="netbar"><div class="ssid"><span class="ic s20" data-i="wifi_on"></span><div><b id="ssid"></b><span class="cap">主網路 · 1/1 啟用 · <span id="ssidN"></span> 台無線裝置</span></div><button class="icon-btn sm" data-open="network" aria-label="開啟網路設定" title="網路設定"><span class="ic s16" data-i="next"></span></button></div><div class="chips" id="bandChips" role="group" aria-label="頻段開關"></div></div>
+      </section>
+      <section class="card" data-card="乙太網路連接埠" id="portCard">
+        <div class="head"><h2>連接埠</h2><span class="cap" id="portSum"></span><span class="grow"></span><div class="seg" id="portView" role="radiogroup" aria-label="檢視方式" hidden><button role="radio" data-v="grid">圖示</button><button role="radio" data-v="list">清單</button></div></div>
+        <input class="field sm" id="portQ" placeholder="尋找連接埠或裝置" aria-label="尋找連接埠或裝置" hidden>
+        <div class="ports" id="ports"></div>
+      </section>
+      <section class="card" data-card="流量監控" data-span="2" id="traffic">
+        <div class="head"><h2>流量監控</h2><span class="grow"></span><div class="seg" id="trView" role="radiogroup" aria-label="流量類型"><button role="radio" data-v="rate">即時速率</button><button role="radio" data-v="use">使用量</button></div></div>
+        <div class="big" id="trLegend"></div>
+        <div class="chart mid" id="trChart"></div>
+      </section>
+      <section class="card" data-card="用戶數">
+        <div class="head"><h2>用戶數</h2></div>
+        <div class="cl"><div class="donut"><svg width="112" height="112" viewBox="0 0 112 112" id="donut" aria-hidden="true"></svg><div><strong data-online></strong><span class="cap">線上</span></div></div><dl><div class="kv"><dt><i class="dot d1"></i>有線連接</dt><dd id="nWd"></dd></div><div class="kv"><dt><i class="dot d2"></i>無線連接</dt><dd id="nWl"></dd></div></dl></div>
+        <dl class="info" id="bandRows"></dl>
+        <div class="foot"><button class="btn" data-open="clients">檢視詳細資訊</button></div>
+      </section>
+      <section class="card" data-card="主要 WAN" id="wan">
+        <div class="head"><h2 id="lWan">主要 WAN</h2><span class="grow"></span><button class="toggle" role="switch" aria-labelledby="lWan" id="wanTg"><i></i></button></div>
+        <div class="wanst"><div><span id="wanSt"></span><p class="cap" id="wanSub"></p></div><button class="icon-btn sm" id="wanPort" aria-label="查看 WAN 連接埠" title="查看 WAN 連接埠"><span class="ic s20" data-i="ethernet"></span></button></div>
+        <dl class="info" id="wanRows"></dl>
+        <div class="foot"><button class="btn" id="diagBtn">網路診斷</button><button class="btn" data-open="wan">檢視詳細資訊</button></div>
+      </section>
+      <section class="card" data-card="DNS 測試">
+        <div class="head"><h2>DNS 測試</h2><span class="grow"></span><button class="icon-btn sm" id="dnsAdd" aria-label="新增 DNS 伺服器" title="新增 DNS 伺服器"><span class="ic s16" data-i="add"></span></button><button class="icon-btn sm" id="dnsDel" aria-label="刪除 DNS 伺服器" title="刪除 DNS 伺服器" aria-pressed="false"><span class="ic s16" data-i="delete"></span></button><button class="icon-btn sm" id="dnsRun" aria-label="重新測試" title="重新測試"><span class="ic s16" data-i="refresh"></span></button></div>
+        <ul class="dns" id="dnsList" aria-live="polite"></ul>
+      </section>
+      <section class="card" data-card="系統資訊">
+        <div class="head"><h2>系統資訊</h2></div>
+        <div class="big" id="sysLegend"></div>
+        <div class="chart" id="sysChart"></div>
+      </section>
+      <section class="card" data-card="USB 3.0" id="usbCard">
+        <div class="head"><h2>USB 3.0</h2><span id="usbSt"></span><span class="grow"></span><button class="icon-btn sm" id="usbEdit" aria-label="編輯磁碟標籤" title="編輯磁碟標籤"><span class="ic s16" data-i="edit"></span></button><button class="icon-btn sm" id="usbEject" aria-label="安全移除" title="安全移除"><span class="ic s16" data-i="upload"></span></button></div>
+        <div id="usbBody"><div class="usbcap"><p><b>55.33</b> GB 可用</p><span class="cap">共 58.62 GB</span></div><div class="bar"><i style="width:5.6%"></i></div><p class="cap">已使用 3.29 GB</p><dl class="info" id="usbRows"></dl></div>
+        <p class="cap" id="usbEmpty" hidden>裝置已安全移除，可以拔除。</p>
+      </section>
+      <section class="card" data-card="Aura RGB" id="auraCard">
+        <div class="head"><h2 id="lAura">Aura RGB</h2><span class="grow"></span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="lAura" id="auraTg"><i></i></button></div>
+        <div class="aura" id="aura" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="modes"><button class="icon-btn sm" id="modePrev" aria-label="前一個燈效"><span class="ic s16 flip" data-i="next"></span></button><div id="modes" role="radiogroup" aria-label="燈效"></div><button class="icon-btn sm" id="modeNext" aria-label="下一個燈效"><span class="ic s16" data-i="next"></span></button></div>
+        <input type="range" class="hue" id="hue" min="0" max="359" value="258" aria-label="燈光顏色">
+        <div id="auraMore" class="more" hidden><label><span>亮度</span><input type="range" id="bright" min="10" max="100" value="80"><b id="brightV"></b></label><label><span>速度</span><input type="range" id="speed" min="1" max="5" value="3"><b id="speedV"></b></label></div>
+        <button class="link center" id="auraMoreBtn" aria-expanded="false"><span>顯示更多</span><span class="ic s16" data-i="expand"></span></button>
+      </section>
+      <section class="card" data-card="WiFi Insight" data-span="3" id="insight">
+        <div class="head wrap"><h2>WiFi Insight</h2><div class="anchor"><button class="icon-btn sm" id="helpBtn" aria-label="說明" aria-expanded="false"><span class="ic s16" data-i="help"></span></button><div class="popup tipbox" id="helpPop" hidden>顯示各頻段使用過的頻道，以及同頻道內受到的干擾。數值越高，連線越容易變慢。</div></div><span class="grow"></span>
+          <span class="cap" id="lDet">偵測干擾</span><button class="toggle" role="switch" aria-checked="true" aria-labelledby="lDet" id="detTg"><i></i></button>
+          <button class="icon-btn sm" id="fullBtn"><span class="ic s16" id="fullIc"></span></button>
+          <div class="anchor"><button class="icon-btn sm" id="moreBtn" aria-label="更多" aria-expanded="false"><span class="ic s16" data-i="more_horizontal"></span></button><div class="popup" id="moreMenu" hidden><button class="row" id="optBtn">最佳化頻道</button><button class="row" id="clrIns">清除干擾紀錄</button></div></div></div>
+        <div class="insum" id="insSum"></div>
+        <div class="tabs" id="bandTabs" role="tablist" aria-label="頻段"></div>
+        <p class="insb"><b id="insBand"></b><span class="cap" id="insFreq"></span></p>
+        <div class="hist" id="hist" role="radiogroup" aria-label="頻道紀錄"></div>
+        <div class="head wrap"><h3 id="insTitle"></h3><span id="detBadge"></span><span class="grow"></span><div class="legend btns" id="insLegend"></div><div class="seg" id="ranges" role="radiogroup" aria-label="時間範圍"></div></div>
+        <div class="chart tall" id="insChart"></div>
+      </section>
+    </div>
+    <button class="icon-btn totop" id="toTop" aria-label="回到頂端" hidden><span class="ic s20" data-i="collapse"></span></button>
+  </main>
+</div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-labelledby="drT"><div class="head"><span class="ic s20" id="drI"></span><h2 id="drT"></h2><span class="grow"></span><button class="icon-btn sm" id="drX" aria-label="關閉"><span class="ic s16" data-i="close"></span></button></div><div class="drbody" id="drB"></div></aside>
+<div class="overlay" id="overlay" hidden><form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p><div id="dlgF"></div><div class="bar" id="dlgBar" hidden><i></i></div><div class="actions" id="dlgA"><button type="button" class="btn" id="dlgNo">取消</button><button class="btn primary" id="dlgYes"></button></div></form></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="asus2027/v2.js?v=1"></script>
+</body>
+</html>
