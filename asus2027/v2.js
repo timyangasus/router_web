@@ -91,10 +91,10 @@ function issues(){
 const goBtn=(x,c='')=>`<button class="btn ${c}" ${x.open?`data-open="${x.open[0]}" ${x.open[1]!=null?`data-arg="${x.open[1]}"`:''}`:`data-do="${x.act}"`}>${x.a}</button>`;
 function drawHealth(){
   const is=issues(),x=is[0],unk=S.net==='unknown',q=netQ(),on=online(),wl=on.filter(c=>!wired(c)),wq=unk?'unknown':wl.length?worst(wl.map(sigQ)):'unused',mq=unk?'unknown':S.mesh.length?S.mesh.some(m=>m.q==='offline')?'critical':worst(S.mesh.map(m=>m.q)):'unused';
-  $('verdict').innerHTML=x?`<span class="vic c-${Q[x.q][1]}">${gl(Q[x.q][2])}</span><div class="vtx"><h2>${esc(x.t)}</h2><p>${esc(x.d)}</p><div class="acts">${goBtn(x,x.q==='critical'?'primary':'')}${is.length>1?`<button class="btn ghost" data-do="bell">另有 ${is.length-1} 項</button>`:''}</div></div>`
-    :`<span class="vic c-ok">${gl('ok')}</span><div class="vtx"><h2>網路運作正常</h2><p>網際網路、WiFi 與所有裝置都沒有異常。</p></div>`;
+  $('verdict').innerHTML=x?`<div class="vtx"><h2><span class="c-${Q[x.q][1]}">${gl(Q[x.q][2])}</span>${esc(x.t)}</h2><p>${esc(x.d)}</p><div class="acts">${goBtn(x,x.q==='critical'?'primary':'')}${is.length>1?`<button class="btn ghost" data-do="bell">另有 ${is.length-1} 項</button>`:''}</div></div>`
+    :`<div class="vtx"><h2><span class="c-ok">${gl('ok')}</span>網路狀態良好</h2><p>網際網路、WiFi 與所有裝置都沒有異常。</p></div>`;
   const pc=S.ports.filter(p=>p.link).length;
-  const R=[['language','網際網路',q,unk?'':S.wan?`延遲 ${S.lat.toFixed(1)} ms · 遺失 ${S.loss}%`:'連線已關閉','wan'],
+  const R=[['language','網際網路',q,unk?'':S.wan?`封包遺失 ${S.loss}%`:'連線已關閉','wan'],
     ['wifi_on','WiFi 訊號',wq,unk||!wl.length?'':weak().length?`${wl.length} 台中有 ${weak().length} 台較弱`:`${wl.length} 台訊號正常`,'weak'],
     ['wireless','AiMesh 回程',mq,unk?'':S.mesh.length?`${S.mesh.length} 個節點`:'沒有節點','aimesh'],
     ['ethernet','有線連接',unk?'unknown':pc?'good':'unused',unk?'':`${pc} / ${S.ports.length} 埠已連線`,'ports'],
@@ -103,14 +103,43 @@ function drawHealth(){
   $('bellN').hidden=!is.length;$('bellN').textContent=is.length;$('bellBtn').setAttribute('aria-label',`通知，${is.length} 項需要注意`);
   $('bellMenu').innerHTML=is.map(i=>`<button class="issue row-x" ${i.open?`data-open="${i.open[0]}" ${i.open[1]!=null?`data-arg="${i.open[1]}"`:''}`:`data-do="${i.act}"`}><span class="c-${Q[i.q][1]}">${gl(Q[i.q][2])}</span><span><b>${esc(i.t)}</b><span class="cap">${esc(i.d)}</span></span></button>`).join('')||'<div class="row cap">沒有需要注意的項目</div>';
   $('devSt').outerHTML=(unk?stat('unknown','無法取得狀態'):stat('good','運作中')).replace('class="st','id="devSt" class="st');
-  $('prodRows').innerHTML=[['網際網路',unk?'未知':S.wan?'已連線':'已中斷'],['操作模式',S.opt.op],['韌體版本',unk?'—':'3.0.0.6.102（示範）'],['已運作',unk?'—':upt()]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
-  drawMetrics(is)}
+  $('prodRows').innerHTML=[['操作模式',S.opt.op],['韌體版本',unk?'—':'3.0.0.6.102（示範）'],['已運作',unk?'—':upt()]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  drawRing();drawMap();drawMetrics()}
 const upt=()=>{const h=Math.floor((Date.now()-S.t0)/36e5);return h?`${Math.floor(h/24)} 天 ${h%24} 小時`:'不到 1 小時'};
 const rate=v=>v>=1000?[(v/1000).toFixed(2),'Gbps']:[v<10?v.toFixed(1):Math.round(v),'Mbps'];
-function drawMetrics(is=issues()){
-  const no=S.net==='unknown',o=online(),wd=o.filter(wired).length,v=(n,u)=>S.busy?'<span class="skel"></span>':no?'—':`${n}<small>${u}</small>`;
-  const M=[['下載',v(...rate(last(down))),'即時速率','traffic','d1'],['上傳',v(...rate(last(up))),'即時速率','traffic','d2'],['延遲',S.wan?v(S.lat.toFixed(1),'ms'):'—',no||!S.wan?'沒有資料':`封包遺失 ${S.loss}%`,'dns'],['已連線裝置',v(o.length,'台'),no?'沒有資料':`有線 ${wd} · 無線 ${o.length-wd}`,'clients'],['需要注意',no?'—':v(is.length,'項'),no?'沒有資料':is.length?'查看詳細內容':'目前沒有異常','bell']];
-  $('metrics').innerHTML=M.map(m=>`<button ${m[3]==='bell'?'data-do="bell"':`data-open="${m[3]}"`}><span class="l">${m[4]?`<i class="dot ${m[4]}"></i>`:''}${m[0]}</span><span class="v">${m[1]}</span><span class="cap">${m[2]}</span></button>`).join('')}
+/* Health ring: every monitored item (internet, clients, AiMesh nodes, connected ports) counted once, so it is a count and not a score. */
+function drawRing(){
+  const unk=S.net==='unknown',c=[0,0,0],add=q=>{if(q!=='unused')c[q==='critical'||q==='offline'?2:q==='poor'?1:0]++};
+  if(!unk){add(netQ());online().forEach(x=>add(S.wan?sigQ(x):'offline'));S.mesh.forEach(m=>add(m.q));S.ports.forEach(p=>p.link&&add('good'))}
+  const n=c[0]+c[1]+c[2],R=76,C=2*Math.PI*R,G=n&&c.filter(Boolean).length>1?20:0,w=c.map(v=>v?Math.max(v/n,.07):0),sum=w.reduce((a,b)=>a+b,0)||1;let at=0;
+  if(!$('hRing').firstChild)$('hRing').innerHTML='<defs><linearGradient id="hg0" x1="1" y1="0" x2="0" y2="1"><stop stop-color="var(--ring-a)"/><stop offset=".55" stop-color="var(--ring-b)"/><stop offset="1" stop-color="var(--ring-c)"/></linearGradient><linearGradient id="hg1"><stop stop-color="#f2c14b"/><stop offset="1" stop-color="#fb8a3c"/></linearGradient><linearGradient id="hg2"><stop stop-color="#ff8aa0"/><stop offset="1" stop-color="#d81b52"/></linearGradient></defs><circle class="tr" cx="90" cy="90" r="76"/>'+[0,1,2].map(i=>`<circle class="sg" cx="90" cy="90" r="76" stroke="url(#hg${i})"/>`).join('');
+  qa('.sg',$('hRing')).forEach((e,i)=>{const L=w[i]/sum*C,len=Math.max(L-G,.1);e.style.opacity=w[i]?1:0;e.style.strokeDasharray=`${G?len:L} ${C}`;e.style.strokeDashoffset=-(at+G/2);at+=L});
+  $('hN').textContent=unk?'—':c[0];$('hT').textContent=unk?'沒有資料':`/ ${n} 項正常`;
+  $('hC').innerHTML=[['正常','ok'],['注意','poor'],['嚴重','err']].map((x,i)=>`<div class="${c[i]?'c-'+x[1]:'c-off'}"><dd>${unk?'—':c[i]}</dd><dt>${x[0]}</dt></div>`).join('')}
+/* Network Map: internet, router, networks, connections. Static markup, only values change, so motion and selection survive updates. */
+function drawMap(){
+  const unk=S.net==='unknown',o=online(),wd=o.filter(wired).length,wl=o.length-wd,q=netQ(),mx=Math.max(1,wl),g=S.opt.guest;
+  $('map').dataset.flow=unk||!S.wan?'off':q==='critical'?'bad':'on';
+  $('mWanSt').innerHTML=unk?stat('unknown','無法取得'):S.wan?q==='critical'?stat('critical','連線不穩'):stat('good','已連線'):stat('critical','已中斷');
+  $('mWanIp').textContent='WAN IP '+(unk||!S.wan?'—':'192.168.55.91');
+  $('mSsid').textContent=S.ssid;$('mWl').textContent=unk?'—':wl;
+  $('mBands').innerHTML=S.bands.map(b=>{const k=o.filter(c=>c.link===b[1]).length;return`<li class="${b[2]?'':'off'}"><span>${b[0]}</span><span class="bar"><i style="width:${unk||!b[2]?0:k/mx*100}%"></i></span><b>${unk?'—':b[2]?k:'關閉'}</b></li>`}).join('');
+  setSw($('guestTg'),g);$('guestTg').disabled=unk;$('mGuest').classList.toggle('dim',!g);$('mGuestSt').textContent=g?S.ssid+'_Guest':'未啟用';$('mGuestTx').textContent=g?'2.4G / 5G · 0 台裝置':'訪客可上網，但無法存取你的內部裝置。';
+  const bad=S.mesh.filter(m=>m.q==='poor'||m.q==='offline').length;$('mMeshN').textContent=unk?'—':S.mesh.length;$('mMeshSt').textContent=unk?'沒有資料':!S.mesh.length?'尚未新增':bad?bad+' 個需要注意':'全部正常';
+  $('mUsb').hidden=!S.usbp.length;$('mUsbSt').textContent=S.usb?'USB 3.0 · 已掛載':'已移除';
+  $('mCliN').textContent=unk?'—':o.length;$('mMix').innerHTML=unk||!o.length?'':`<i style="flex:${wd}"></i><i style="flex:${wl}"></i>`;$('mMixTx').textContent=unk?'沒有資料':`有線 ${wd} · 無線 ${wl}`}
+$('guestTg').onclick=()=>{S.opt.guest=!S.opt.guest;drawMap();again();toast(S.opt.guest?'訪客網路已開啟':'訪客網路已關閉')};
+/* Key numbers: built once, then only text, sparkline and ring length change every second. */
+$('metrics').innerHTML=[['下載','traffic','d1'],['上傳','traffic','d2'],['延遲','dns','d3']].map(([a,b,c],i)=>`<button data-open="${b}"><span class="l"><i class="dot ${c}"></i>${a}</span><span class="v"></span><svg class="spark" preserveAspectRatio="none" aria-hidden="true"></svg></button>`).join('')+[['CPU','a'],['RAM','b']].map(([a,k])=>`<button data-open="router" class="gauge"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gg${k}" x1="1" y1="0" x2="0" y2="1"><stop stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g3)"/></linearGradient></defs><circle class="tr" cx="50" cy="50" r="44"/><circle class="sg" cx="50" cy="50" r="44" stroke="url(#gg${k})"/></svg><span><b></b><span class="cap">${a}</span></span></span></button>`).join('');
+let step=false; // true while a one-second beat is being drawn: lines then slide in instead of jumping
+function spark(el,a,tone){const W=el.clientWidth,H=el.clientHeight;if(!W)return;const n=a.length,m=Math.max(...a)*1.15||1,dx=W/(n-2),pt=a.map((v,i)=>`${(i*dx-(step?0:dx)).toFixed(1)},${(H-2-(H-4)*v/m).toFixed(1)}`).join(' ');
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=`<g class="${step?'slide':''}" style="--dx:${-dx}px;color:var(--${tone})"><polyline points="${pt}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></g>`}
+function drawMetrics(){
+  const no=S.net==='unknown',b=[...$('metrics').children],set=(i,h)=>{const e=b[i].querySelector('.v');if(e.innerHTML!==h)e.innerHTML=h},v=(n,u)=>S.busy?'<span class="skel"></span>':no?'—':`${n}<small>${u}</small>`;
+  set(0,v(...rate(last(down))));set(1,v(...rate(last(up))));set(2,S.wan?v(last(lat)<100?last(lat).toFixed(1):Math.round(last(lat)),'ms'):'—');
+  [[down,'d1'],[up,'d2'],[lat,'d3']].forEach(([a,t],i)=>spark(b[i].querySelector('.spark'),no||(i===2&&!S.wan)?Array(20).fill(0):a.slice(-22),t));
+  [cpu,ram].forEach((a,i)=>{const x=last(a),C=2*Math.PI*44;b[3+i].querySelector('b').textContent=no?'—':pct(x);b[3+i].querySelector('.sg').style.strokeDasharray=`${no?0:x/100*C} ${C}`});
+  qa('#mIo b').forEach((e,i)=>e.textContent=no?'—':rate(last(i?up:down)).join(' '))}
 function drawProduct(){
   qa('[data-model]').forEach(e=>e.textContent=P.name);$('prodSub').textContent=P.sub;D.title='網路地圖 · '+P.name;
   $('shot').innerHTML=P.img?`<img src="${P.img}" alt="${P.name} 產品圖" width="434" height="314">`:`<div class="ph">${icon('wireless','')}產品圖待補</div>`;
@@ -233,7 +262,7 @@ $('dnsAdd').onclick=()=>dialog({t:'新增 DNS 伺服器',f:'<label>名稱<input 
 /* ---------- USB ---------- */
 function drawUsb(){
   $('usbSt').innerHTML=S.usb?stat('good','已掛載','sm'):stat('offline','已移除','sm');
-  $('usbBody').hidden=!S.usb;$('usbEmpty').hidden=S.usb;$('usbEdit').disabled=!S.usb;
+  drawMap();$('usbBody').hidden=!S.usb;$('usbEmpty').hidden=S.usb;$('usbEdit').disabled=!S.usb;
   $('usbEject').title=S.usb?'安全移除':'重新掛載';$('usbEject').setAttribute('aria-label',$('usbEject').title);
   $('usbRows').innerHTML=[['usb','裝置名稱','Kingston HyperX Savage'],['tag','磁碟標籤',S.label]].map(r=>`<div class="kv"><dt>${icon(r[0],'s16')}${r[1]}</dt><dd>${esc(r[2])}</dd></div>`).join('');
   drawPorts();drawTopo();pack();
@@ -269,10 +298,11 @@ function Chart(box,legend,o){
     const L=o.left,R=W-(o.right||8),T=14,B=H-26,x=i=>L+(R-L)*(n>1?i/(n-1):0),y=(v,q)=>B-(B-T)*Math.min(v/q.max,1),at=st.at==null?n-1:Math.min(st.at,n-1),k=o.ticks;let s='<defs>';
     A.forEach((q,i)=>s+=`<linearGradient id="${box.id}g${i}" x2="0" y2="1"><stop stop-color="var(--${q.tone})" stop-opacity="${i===st.hi?.2:.08}"/><stop offset="1" stop-color="var(--${q.tone})" stop-opacity="0"/></linearGradient>`);s+='</defs>';
     for(let i=0;i<=k;i++){const yy=B-(B-T)*i/k,a=A[0],b=A[1];s+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--color-border-subtle)"/><text x="0" y="${yy+4}">${a.fmt(a.max*i/k)}</text>`;if(o.right>20)s+=`<text x="${R+8}" y="${yy+4}">${b.fmt(b.max*i/k)}</text>`}
+    const mv=o.flow&&step&&st.at==null,dx=mv?(R-L)/(n-1):0;s+=`<clipPath id="${box.id}c"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath>`;s+=`<g clip-path="url(#${box.id}c)"><g class="${mv?'slide in':''}" style="--dx:${dx}px">`;
     const pts=q=>q.data.map((v,i)=>x(i).toFixed(1)+','+y(v,q).toFixed(1)).join(' ');
-    [...A.keys()].sort((a,b)=>(a===st.hi)-(b===st.hi)).forEach(i=>{const q=A[i],act=i===st.hi;s+=`<polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}" fill="url(#${box.id}g${i})"/><polyline points="${pts(q)}" fill="none" stroke="var(--${q.tone})" stroke-width="${act?2:1.5}" stroke-linejoin="round" opacity="${act?1:.7}"/>`});
+    [...A.keys()].sort((a,b)=>(a===st.hi)-(b===st.hi)).forEach(i=>{const q=A[i],act=i===st.hi;s+=`<polygon points="${x(0)},${B} ${pts(q)} ${x(n-1)},${B}" fill="url(#${box.id}g${i})"/><polyline points="${pts(q)}" fill="none" stroke="var(--${q.tone})" stroke-width="${act?2:1.5}" stroke-linejoin="round" opacity="${act?1:.7}"/>`});s+='</g></g>';
     if(st.at!=null)s+=`<line x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${B}" stroke="var(--color-border)"/>`;
-    A.forEach((q,i)=>s+=`<circle cx="${x(at)}" cy="${y(q.data[at],q)}" r="4" fill="var(--${q.tone})" stroke="var(--color-surface-1)" stroke-width="2"/>`);
+    A.forEach((q,i)=>s+=`<circle cx="${x(at)}" cy="${y(q.data[at],q)}" r="4" fill="var(--${q.tone})" stroke="var(--color-surface-1)" stroke-width="2" class="${mv?'drop':''}" style="--dy:${mv?y(q.data[n-2],q)-y(q.data[n-1],q):0}px"/>`);
     if(st.at!=null){const t=A.map(q=>q.name+' '+(q.tip||q.fmt)(q.data[at])),tw=Math.max(...t.map(v=>[...v].reduce((a,c)=>a+(c.charCodeAt(0)>255?12:6.8),0)))+34,tx=clamp(x(at)+12+tw>W?x(at)-tw-12:x(at)+12,0,W-tw),h=t.length*20+12;
       s+=`<rect x="${tx}" y="${T}" width="${tw}" height="${h}" rx="8" fill="var(--color-surface-hover)" stroke="var(--color-border)"/>`+t.map((v,i)=>`<circle cx="${tx+14}" cy="${T+16+i*20}" r="4" fill="var(--${A[i].tone})"/><text class="tip" x="${tx+24}" y="${T+20+i*20}">${v}</text>`).join('')}
     let lab=o.labels();if(lab.length>2&&(R-L)/(lab.length-1)<84)lab=lab.length%2?lab.filter((_,i)=>i%2===0):[lab[0],lab.at(-1)];lab.forEach((l,i)=>s+=`<text x="${L+(R-L)*i/(lab.length-1)}" y="${H-4}" text-anchor="${i===0?'start':i===lab.length-1?'end':'middle'}">${l}</text>`);
@@ -288,12 +318,14 @@ const cpu=[5,5,5,5,5,5,4,4,5,5,10],ram=[41,41,41,41,41,41,41,41,42,42,41];
 const sys=Chart($('sysChart'),$('sysLegend'),{left:42,ticks:4,labels:()=>['15 分鐘前','現在'],series:[{name:'CPU',tone:'d1',max:100,fmt:pct,data:cpu},{name:'RAM',tone:'d2',max:100,fmt:pct,data:ram}],legend:nums(q=>pct(last(q.data)),q=>'最高 '+pct(Math.max(...q.data)))});
 const mb=v=>v>=1||v===0?v.toFixed(1)+' MB':Math.round(v*1000)+' KB';
 const use=[.6,.4,.5,5.8,8.2,.4,9.1,6.4,8.3,1.5,2.1,1.8,7.7,2.6,1.6,1.9,1.5,1.4,1.3,5,3.2,1.6,1.1,.5,.3,.3,.4,.3,.6,.3946],wlN=Array(30).fill(3);
-const down=[120,96,110,486,612,140,705,530,640,210,248,226,598,312,205,232,198,190,184,428,320,206,168,121,96,102,118,104,142,186],up=[22,18,20,64,58,25,71,49,66,30,34,28,62,41,27,30,26,25,24,52,38,27,24,20,17,18,21,19,24,31];
+const walk=(v,lo,hi,burst)=>clamp(v+((Math.random()<.12?burst:rnd(lo,hi))-v)*.42,lo*.8,burst),seed=(n,v,f)=>Array.from({length:n},()=>v=f(v)); // one point per second, last minute
+const nDown=v=>walk(v,90,260,rnd(380,640)),nUp=v=>walk(v,18,42,rnd(48,72)),down=seed(61,160,nDown),up=seed(61,28,nUp),lat=seed(61,3.9,()=>3.9+rnd(-.35,.45));
 const mbps=v=>rate(v).join(' '),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,TL=()=>['15 分鐘前','10 分鐘前','5 分鐘前','現在'];
-const TRV={rate:{left:68,right:8,ticks:4,labels:TL,series:[{name:'下載',tone:'d1',max:800,fmt:v=>Math.round(v)+' Mbps',tip:mbps,data:down},{name:'上傳',tone:'d2',max:800,fmt:v=>Math.round(v)+' Mbps',tip:mbps,data:up}],legend:nums(q=>{const r=rate(last(q.data));return`${r[0]}<small>${r[1]}</small>`},q=>`尖峰 ${mbps(Math.max(...q.data))} · 平均 ${mbps(avg(q.data))}`)},
-  use:{left:56,right:28,ticks:3,labels:TL,series:[{name:'使用量',tone:'d1',max:9.6,fmt:mb,data:use},{name:'無線連接',tone:'d2',max:3,fmt:v=>String(Math.round(v)),tip:v=>Math.round(v)+' 台',data:wlN}],legend:nums((q,i)=>i?Math.round(last(q.data))+'<small>台</small>':mb(last(q.data)),(q,i)=>i?'目前':`尖峰 ${mb(Math.max(...q.data))} · 平均 ${mb(avg(q.data))}`)}};
+const topOf=()=>[100,200,400,800].find(v=>v>=Math.max(...down)*1.05)||800; // axis follows the last minute
+const TRV={rate:{left:68,right:8,ticks:4,flow:true,labels:()=>['60 秒前','45 秒','30 秒','15 秒','現在'],series:[{name:'下載',tone:'d1',get max(){return topOf()},fmt:v=>Math.round(v)+' Mbps',tip:mbps,data:down},{name:'上傳',tone:'d2',get max(){return topOf()},fmt:v=>Math.round(v)+' Mbps',tip:mbps,data:up}],legend:nums(q=>{const r=rate(last(q.data));return`${r[0]}<small>${r[1]}</small>`},q=>`尖峰 ${mbps(Math.max(...q.data))} · 平均 ${mbps(avg(q.data))}`)},
+  use:{left:56,right:28,ticks:3,flow:false,labels:TL,series:[{name:'使用量',tone:'d1',max:9.6,fmt:mb,data:use},{name:'無線連接',tone:'d2',max:3,fmt:v=>String(Math.round(v)),tip:v=>Math.round(v)+' 台',data:wlN}],legend:nums((q,i)=>i?Math.round(last(q.data))+'<small>台</small>':mb(last(q.data)),(q,i)=>i?'目前':`尖峰 ${mb(Math.max(...q.data))} · 平均 ${mb(avg(q.data))}`)}};
 const tr=Chart($('trChart'),$('trLegend'),{...TRV.rate});
-function setTr(v){Object.assign(tr.o,TRV[v]);tr.st.hi=0;tr.draw();qa('#trView button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v))}
+function setTr(v){$('trLegend').dataset.v=v;Object.assign(tr.o,TRV[v]);tr.st.hi=0;tr.draw();qa('#trView button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===v))}
 $('trView').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setTr(b.dataset.v)};
 
 /* ---------- WiFi Insight ---------- */
@@ -336,7 +368,7 @@ $('cardMenu').onclick=e=>{const t=e.target.closest('[data-n]');if(t)showCard(+t.
    compared and the one with the least leftover space wins. Each card then fills down to the next one. */
 const GAP=20,memo={},RANKC=['portCard','用戶數','主要 WAN','DNS 測試','系統資訊','USB 3.0','Aura RGB'];
 function pack(){
-  const g=$('grid'),W=g.clientWidth,n=W>=940?3:W>=640?2:1,V=cards.filter(c=>!c.hidden);g.classList.remove('packed');V.forEach(c=>c.style.gridRow=c.style.gridColumn='');
+  const g=$('grid'),W=g.clientWidth,n=W>=940?3:W>=640?2:1,V=cards.filter(c=>!c.hidden&&c.parentElement===$('grid'));g.classList.remove('packed');V.forEach(c=>c.style.gridRow=c.style.gridColumn='');
   if(n===1){g.style.gridTemplateColumns='';return}
   g.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;g.classList.add('measure');
   const it=V.map(c=>{const s=Math.min(n,+c.dataset.span||1);c.style.gridColumn='span '+s;return{c,s,id:c.id}});it.forEach(x=>x.h=Math.ceil(x.c.offsetHeight));g.classList.remove('measure');
@@ -358,7 +390,7 @@ let gw=0;new ResizeObserver(()=>{const w=$('grid').clientWidth;if(w!==gw){gw=w;r
 $('exportBtn').onclick=()=>{const b=new Blob([JSON.stringify({sample:true,model:P.name,time:new Date().toISOString(),wan:S.wan,cpu,ram,trafficMB:use,downloadMbps:down,uploadMbps:up,ports:S.ports,dns:dns.map(([name,ip,ms])=>({name,ip,ms})),clients:clients.map(({n,link,ip,on,rssi})=>({name:n,link,ip,rssi,internet:on}))},null,2)],{type:'application/json'}),a=D.createElement('a');a.href=URL.createObjectURL(b);a.download=P.name.toLowerCase().replace(/\s/g,'-')+'-network.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('數據已匯出')};
 $('clearBtn').onclick=()=>dialog({t:'清除圖表紀錄？',p:'系統資訊與流量監控會從零開始記錄，無法復原。',yes:'清除',fn(){[cpu,ram,use,down,up].forEach(a=>a.fill(0));drawAll();drawMetrics();toast('圖表紀錄已清除')}});
 const stamp=()=>$('updated').textContent=hms(new Date());
-function tick(){if(S.net==='unknown')return;shift(cpu,rnd(4,14));shift(ram,rnd(40.6,42.4));const b=Math.random()<.2,ok=S.wan;shift(use,ok?(b?rnd(3,8):rnd(.2,1.6)):0);shift(wlN,+$('nWl').textContent);shift(down,ok?(b?rnd(300,640):rnd(80,240)):0);shift(up,ok?rnd(16,58):0);
+function tick(){if(S.net==='unknown')return;shift(cpu,last(cpu));shift(ram,last(ram));const b=Math.random()<.2,ok=S.wan;shift(use,ok?(b?rnd(3,8):rnd(.2,1.6)):0);shift(wlN,+$('nWl').textContent);
   if(S.detect&&!S.hist){const g=insData(),[a,c,r]=BASE[S.band];shift(g[0],rnd(a,c));shift(g[1],rnd(r*.75,r*1.15))}drawAll();drawMetrics();stamp()}
 function retry(){S.busy=true;drawMetrics();setTimeout(()=>{S.busy=false;if(S.net==='unknown'){S.net='warning';syncDemo()}drawEvery();stamp();toast('已更新')},900)}
 $('refreshBtn').onclick=()=>{if(S.net==='unknown'){retry();return}S.busy=true;drawMetrics();setTimeout(()=>{S.busy=false;tick()},700);runDns();toast('已更新')};
@@ -366,6 +398,9 @@ $('liveTg').onclick=()=>{S.live=!S.live;setSw($('liveTg'),S.live);drawAll()};
 function drawAll(){sys.draw();tr.draw();ins.draw()}
 const clock=()=>{const d=new Date();$('clock').textContent=`${p2(d.getHours())}:${p2(d.getMinutes())} 週${'日一二三四五六'[d.getDay()]}`};
 setInterval(clock,1000);setInterval(()=>S.live&&!S.busy&&tick(),4000);
+function beat(){if(!S.live||S.busy||S.net==='unknown'||D.hidden)return;const ok=S.wan;shift(down,ok?nDown(last(down)):0);shift(up,ok?nUp(last(up)):0);shift(lat,ok?S.lat*rnd(.92,1.1):0);
+  cpu[cpu.length-1]=clamp(last(cpu)+rnd(-3.5,3.8),4,22);ram[ram.length-1]=clamp(last(ram)+rnd(-.5,.5),39,44);step=true;drawMetrics();if(tr.o.flow)tr.draw();step=false;sys.draw()}
+setInterval(beat,1000);
 
 /* ---------- Drawer: every menu item and detail link opens here ---------- */
 const block=(...r)=>`<div class="block">${r.join('')}</div>`,kv=(a,b)=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`,cap=t=>`<p class="cap">${t}</p>`;
@@ -438,7 +473,7 @@ $('drB').onclick=e=>{
   const a=e.target.closest('[data-act]');if(a){const[k,i]=a.dataset.act.split(':');ACT[k](+i);return}
   const t=e.target.closest('.toggle');if(!t)return;const d=t.dataset,v=t.getAttribute('aria-checked')!=='true';
   if(d.draft){draft[d.draft]=v;render();D.querySelector(`[data-draft="${d.draft}"]`).focus()}
-  else if(d.opt){S.opt[d.opt]=v;setSw(t,v);toast(`${t.getAttribute('aria-label')}已${v?'開啟':'關閉'}`)}
+  else if(d.opt){S.opt[d.opt]=v;setSw(t,v);if(d.opt==='guest')drawMap();toast(`${t.getAttribute('aria-label')}已${v?'開啟':'關閉'}`)}
   else if(d.cl){const c=clients[d.cl];c.on=v;setSw(t,v);drawClients();toast(v?`${c.n} 可以上網`:`${c.n} 已暫停上網`)}
   else if(d.bd)setBand(+d.bd,v,again);else if('mlo2'in d){setMlo(v);setSw(t,v)}else if('wn'in d)setWan(v,again);
 };
@@ -458,6 +493,11 @@ const choose=i=>{const f=found[i];if(!f)return;clearQ();f.go()};
 $('search').oninput=search;$('search').onfocus=search;$('searchX').onclick=()=>{clearQ();$('search').focus()};
 $('search').onkeydown=e=>{if(/^Arrow(Up|Down)$/.test(e.key)&&found.length){e.preventDefault();pick=(pick+(e.key==='ArrowDown'?1:-1)+found.length)%found.length;qa('[data-f]').forEach((b,i)=>{b.setAttribute('aria-selected',i===pick);if(i===pick)b.scrollIntoView({block:'nearest'})})}else if(e.key==='Enter')choose(pick);else if(e.key==='Escape')clearQ()};
 $('results').onclick=e=>{const b=e.target.closest('[data-f]');if(b)choose(+b.dataset.f)};
+
+/* ---------- Selection: the card or map tile in use keeps a gradient frame ---------- */
+let selEl=null;const select=e=>{if(e===selEl)return;selEl&&selEl.classList.remove('sel');selEl=e;e&&e.classList.add('sel')};
+D.addEventListener('pointerdown',e=>{if($('main').contains(e.target))select(e.target.closest('.nt,.card'))});
+D.addEventListener('focusin',e=>{if($('main').contains(e.target)&&e.target.matches(':focus-visible'))select(e.target.closest('.nt,.card'))});
 
 /* ---------- Shell ---------- */
 $('menuBtn').onclick=()=>{if(innerWidth<=640){D.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',D.body.classList.contains('nav-open'));return}const m=D.body.classList.toggle('nav-min');$('menuBtn').setAttribute('aria-expanded',!m);$('menuBtn').title=m?'展開選單':'收合選單';$('menuBtn').setAttribute('aria-label',$('menuBtn').title)};
