@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GT-BN98 Pro 管理後台 · 儀表板（暖橘 v2）</title>
+<title>GT-BN98 Pro 管理後台 · 儀表板（炭黑競速紅 v3）</title>
 <style>
 :root{
-  --bg:#090A10; --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.06);
-  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
-  --text-1:#F6F5F7; --text-2:#C6C6D0; --text-3:#9D9DAE;
-  --accent:#FF6337; --accent-ink:#1C0905; --accent-2:#FFC58D;
+  --bg:#0a0b0f; --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.06);
+  --line:rgba(232,230,240,.14); --line-2:rgba(232,230,240,.26);
+  --text-1:#faf9fb; --text-2:#d5d6dc; --text-3:#a2a4ae;
+  --accent:#ff3958; --accent-ink:#240610; --accent-2:#b39adc;
   --ok:#3CC97F; --warn:#F2B84B; --bad:#F05A5A;
   --r-sm:4px; --r-md:6px; --r-lg:18px; --mono:ui-monospace,Menlo,monospace;
   --fs-num:26px; --fs-title:14px; --fs-body:13px; --fs-aux:11px;
@@ -20,8 +20,8 @@ html,body{height:100%}
 body{
   font-family:var(--font); font-size:var(--fs-body); color:var(--text-2);
   background:
-    radial-gradient(ellipse at 78% 0%,#411b1275,transparent 37%),
-    var(--bg);
+    radial-gradient(ellipse at 78% 0%,#8c192b38,transparent 37%),
+    radial-gradient(ellipse at 12% 50%,#342c4015,transparent 56%),var(--bg);
   font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
@@ -42,7 +42,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .nav-label{font-size:var(--fs-aux);color:var(--text-3);padding:6px 10px;letter-spacing:.4px}
 .nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:var(--r-md);color:var(--text-2);text-decoration:none;font-weight:500;position:relative}
 .nav a:hover{background:var(--panel-2);color:var(--text-1)}
-.nav a.on{background:linear-gradient(white,#dedee6);color:#121319;font-weight:600}
+.nav a.on{background:linear-gradient(110deg,#fffafa,#ffdde2);box-shadow:0 0 18px #ff425820;color:#21161a;font-weight:600}
 .nav a .badge{margin-left:auto;font-size:var(--fs-aux);color:var(--text-3)}
 .nav a .badge.warn{color:var(--warn)}
 .danger{margin-top:auto;border:1px solid rgba(240,90,90,.35);border-radius:var(--r-lg);padding:10px;background:rgba(240,90,90,.05)}
@@ -137,15 +137,15 @@ td .name{color:var(--text-1);font-weight:500}
 .port .p-speed svg.i{width:11px;height:11px;stroke-width:2.4}
 .port.up .p-speed{color:var(--ok)}
 .port.down .p-speed{color:var(--text-3);font-weight:500}
-.port.uplink{border-color:rgba(255,99,55,.4)}
+.port.uplink{border-color:rgba(255,57,88,.4)}
 .mesh-row{display:flex;align-items:center;gap:10px;height:40px;border-bottom:1px solid var(--line)}
 .mesh-row:last-child{border-bottom:0}
 .mesh-row .t{flex:1;min-width:0}
 .mesh-row .t b{display:block;color:var(--text-1);font-weight:500;font-size:13px}
 
 /* Dialog */
-dialog{margin:auto;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#16171F;color:var(--text-2);width:420px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
+dialog{margin:auto;border:1px solid var(--line-2);border-radius:var(--r-lg);background:#1b1c22;color:var(--text-2);width:420px;padding:0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(8,8,11,.7);backdrop-filter:blur(3px)}
 .dlg-h{display:flex;align-items:center;gap:10px;padding:16px 18px 0;color:var(--text-1);font-size:15px;font-weight:600}
 .dlg-h .ico{width:30px;height:30px;border-radius:var(--r-md);display:grid;place-items:center;background:rgba(240,90,90,.12);color:var(--bad)}
 .dlg-b{padding:12px 18px 16px;line-height:1.6}
@@ -157,27 +157,27 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
 .btn.bad{background:var(--bad);border-color:var(--bad);color:#1B0707}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#21212B;border:1px solid var(--line-2);color:var(--text-1);padding:10px 14px;border-radius:var(--r-md);font-size:13px;display:flex;gap:8px;align-items:center;transition:.25s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#26262e;border:1px solid var(--line-2);color:var(--text-1);padding:10px 14px;border-radius:var(--r-md);font-size:13px;display:flex;gap:8px;align-items:center;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .app{grid-template-columns:218px minmax(0,1fr)}
-.side{padding:20px 14px;background:linear-gradient(130deg,#20202a,#101117 75%);overflow:auto}
-.brand-mark{background:linear-gradient(135deg,#ff995c,#f43c13);color:white;width:34px;height:34px;border-radius:10px;box-shadow:0 0 20px #ff63372b}
+.side{padding:20px 14px;background:linear-gradient(130deg,#202127,#111217 75%);overflow:auto}
+.brand-mark{background:linear-gradient(135deg,#ff6272,#ff183a);color:white;width:34px;height:34px;border-radius:10px;box-shadow:0 0 20px #ff334946}
 .nav a{border-radius:24px;height:37px;margin:2px 0;padding:0 14px}
 .nav{margin-bottom:20px}
-.top{background:#0b0c12a8;height:58px}
+.top{background:#101116ce;height:58px}
 .content{gap:18px;width:100%;max-width:1490px;margin:0 auto;padding:26px 3%}
 .page-h{align-items:center;justify-content:space-between}
 .page-h h1{font-size:30px;letter-spacing:-.8px}
-.eyebrow{font:600 11px var(--mono);letter-spacing:1.6px;color:#b4afbb;margin-bottom:7px}
-.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#101015;border-radius:30px;padding:6px 12px;font:12px var(--mono)}
-.live-dot{background:var(--accent);animation:none;box-shadow:0 0 10px #ff633790}
-.surface,.summary{border-radius:var(--r-lg);border:1px solid #ffffff1c;background:radial-gradient(ellipse at 6% 0%,#ff70331a,transparent 44%),linear-gradient(150deg,#23232e,#11121a 60%,#0c0d13);box-shadow:inset 0 1px #ffffff0d,0 8px 20px #0003}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0;background:linear-gradient(105deg,#22222d,#101117 85%)}
+.eyebrow{font:600 11px var(--mono);letter-spacing:1.6px;color:#bbbbc4;margin-bottom:7px}
+.live{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#18181e;border-radius:30px;padding:6px 12px;font:12px var(--mono)}
+.live-dot{background:var(--accent);animation:none;box-shadow:0 0 10px #ff334fcc}
+.surface,.summary{border-radius:var(--r-lg);border:1px solid #ffffff20;background:radial-gradient(ellipse at 95% 0%,#ff21320b,transparent 50%),radial-gradient(ellipse at 6% 0%,#ff384018,transparent 44%),linear-gradient(150deg,#22232a,#17181e 60%,#101116);box-shadow:inset 0 1px #ffffff0d,0 8px 20px #0003}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0;background:linear-gradient(105deg,#23242b,#17181e 56%,#261c21)}
 .metrics div{padding-left:12%;border-left:1px solid var(--line)}
 .metrics div:first-child{border:0}
 .metrics dt{font-size:12px;letter-spacing:.7px}
 .metrics dd{margin-top:6px;font:600 25px var(--mono);color:white}
-.metrics small,.rates small{font:12px Arial;color:#b3b1bd;margin-left:6px}
+.metrics small,.rates small{font:12px Arial;color:#bbbbc4;margin-left:6px}
 .grid{grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:18px}
 .gauge,.traffic{grid-column:auto;padding:22px;display:flex;flex-direction:column}
 .gauge{text-align:center;align-items:center}
@@ -185,22 +185,22 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
 .dial{position:relative;display:grid;place-items:center;flex:1;width:100%}
 .dial svg{width:100%;height:clamp(172px,25vh,260px)}
 .dial strong{position:absolute;top:55%;transform:translateY(-50%);color:white;font:500 clamp(30px,3vw,48px) var(--mono);letter-spacing:-2px}
-#arc{stroke:var(--accent);filter:drop-shadow(0 0 5px #ff572a66);transition:stroke-dasharray .6s}
-.link{color:#dad9e1;font-size:12px;padding:6px 12px;background:#ffffff08;border:1px solid var(--line);border-radius:30px}
-.link:hover,.summary:hover{border-color:#ff9267}
-.chart-wrap{flex:1;min-height:158px;background:radial-gradient(ellipse at 55% 0,#431b1460,transparent 68%),#090a10;border:1px solid var(--line);border-radius:12px;padding:12px 13px 10px 3px}
+#arc{stroke:url(#dialColor);filter:drop-shadow(0 0 5px #ff264e70);transition:stroke-dasharray .6s}
+.link{color:#e4e4ea;font-size:12px;padding:6px 12px;background:#ffffff08;border:1px solid var(--line);border-radius:30px}
+.link:hover,.summary:hover{border-color:#ff586c}
+.chart-wrap{flex:1;min-height:158px;background:radial-gradient(ellipse at 55% 0,#8d122634,transparent 68%),#0a0b0f;border:1px solid var(--line);border-radius:12px;padding:12px 13px 10px 3px}
 #chart{position:absolute;inset:12px 13px 10px 3px;width:calc(100% - 16px);height:calc(100% - 22px)}
-#chart path[stroke="#FF6337"]{filter:drop-shadow(0 0 4px #ff562466)}
+#chart path[stroke="#ff3958"]{filter:drop-shadow(0 0 4px #ff254b77)}
 .rates{display:flex;gap:22px;align-items:center;margin-top:14px}
 .rates b{font:600 18px var(--mono);margin-left:7px}
 #kDown{color:var(--accent)}
 #kUp{color:var(--accent-2)}
 .seg,.seg button{border-radius:24px}
-.seg button.on{background:#f2f1f6;color:#111}
+.seg button.on{background:linear-gradient(110deg,#fffafa,#ffdde2);color:#21161a}
 .summaries{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .summary{display:flex;gap:14px;text-align:left;align-items:center;padding:20px}
 .summary b{display:block;color:white;margin-bottom:5px;font-size:15px}
-.summary .i{width:40px;height:40px;padding:9px;border-radius:12px;background:#101118;color:var(--tint);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--tint) 16%,transparent))}
+.summary .i{width:40px;height:40px;padding:9px;border-radius:12px;background:#17181e;color:var(--tint);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--tint) 16%,transparent))}
 .summary:after{content:"›";margin-left:auto;font-size:21px}
 .detail{width:min(570px,94vw);padding:18px}
 .detail .card{border:none;background:none;padding:6px}
@@ -223,6 +223,11 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
  .summary .i{display:block}.top .sb .k{display:none}
 }
 .dial{grid-template-columns:100%}
+.metrics div:first-child dd,.eyebrow{color:#f3eef1}
+.traffic .eyebrow,.summary:after{color:#ff7183}
+.summary:hover,.link:hover{box-shadow:0 0 18px #ff274028}
+:focus-visible{outline:2px solid #ffaeb9;outline-offset:3px}
+#chart path[stroke="#b39adc"]{filter:drop-shadow(0 0 3px #a075cf88)}
 </style>
 </head>
 <body>
@@ -325,9 +330,14 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
           <div class="eyebrow">BANDWIDTH</div><h2>下載頻寬使用率</h2>
           <div class="dial">
             <svg viewBox="0 0 220 190" aria-hidden="true">
-              <path id="track" d="M46 164 A90 90 0 1 1 174 164" pathLength="100" fill="none" stroke="#30303d" stroke-width="13" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="dialColor" x1="0" y1="1" x2=".55" y2="0">
+                  <stop stop-color="#a075cf"/><stop offset=".52" stop-color="#fc4669"/><stop offset="1" stop-color="#ff1b3c"/>
+                </linearGradient>
+              </defs>
+              <path id="track" d="M46 164 A90 90 0 1 1 174 164" pathLength="100" fill="none" stroke="#34343e" stroke-width="13" stroke-linecap="round"/>
               <path id="arc" d="M46 164 A90 90 0 1 1 174 164" pathLength="100" fill="none" stroke-width="13" stroke-linecap="round"/>
-              <g fill="#aaa9b5" font-size="11" text-anchor="middle"><text x="46" y="186">0</text><text x="174" y="186">100%</text><text x="110" y="137">1 Gbps</text></g>
+              <g fill="#b1aeb9" font-size="11" text-anchor="middle"><text x="46" y="186">0</text><text x="174" y="186">100%</text><text x="110" y="137">1 Gbps</text></g>
             </svg>
             <strong id="uWan"></strong>
           </div>
@@ -342,9 +352,9 @@ dialog::backdrop{background:rgba(5,7,6,.7);backdrop-filter:blur(3px)}
         </div>
       </section>
       <section class="summaries">
-        <button class="summary" style="--tint:#5edbff" data-open="wireless"><svg class="i"><use href="#i-wifi"/></svg><span><b>Wi-Fi</b><span style="color:var(--warn)">2.4 GHz 干擾偏高</span></span></button>
-        <button class="summary" style="--tint:#ff9765" data-open="ranking"><svg class="i"><use href="#i-devices"/></svg><span><b>裝置流量排行</b>有線 7 台 · 無線 16 台</span></button>
-        <button class="summary" style="--tint:#60e5bd" data-open="wired"><svg class="i"><use href="#i-lan"/></svg><span><b>有線網路與 AiMesh</b>5 個連接埠 · 2 個節點</span></button>
+        <button class="summary" style="--tint:#ff6678" data-open="wireless"><svg class="i"><use href="#i-wifi"/></svg><span><b>Wi-Fi</b><span style="color:var(--warn)">2.4 GHz 干擾偏高</span></span></button>
+        <button class="summary" style="--tint:#ff6578" data-open="ranking"><svg class="i"><use href="#i-devices"/></svg><span><b>裝置流量排行</b>有線 7 台 · 無線 16 台</span></button>
+        <button class="summary" style="--tint:#c1bdcb" data-open="wired"><svg class="i"><use href="#i-lan"/></svg><span><b>有線網路與 AiMesh</b>5 個連接埠 · 2 個節點</span></button>
       </section>
     </main>
   </div>
@@ -495,20 +505,20 @@ function drawChart(){
   const x = i => padL + (w - padL - 4) * i / (N - 1);
   const y = v => padT + (h - padT - padB) * (1 - v / max);
   const line = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
-  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6337" stop-opacity=".44"/><stop offset="1" stop-color="#FF6337" stop-opacity="0"/></linearGradient></defs>';
+  let s = '<defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3958" stop-opacity=".44"/><stop offset="1" stop-color="#ff3958" stop-opacity="0"/></linearGradient></defs>';
   ticks.forEach(t => {
     s += `<line x1="${padL}" x2="${w}" y1="${y(t)}" y2="${y(t)}" stroke="rgba(255,255,255,.06)"/>`;
-    s += `<text x="${padL - 8}" y="${y(t) + 3}" fill="#9D9DAE" font-size="10" text-anchor="end">${t}</text>`;
+    s += `<text x="${padL - 8}" y="${y(t) + 3}" fill="#a2a4ae" font-size="10" text-anchor="end">${t}</text>`;
   });
-  s += `<text x="${padL - 8}" y="${padT + 2}" fill="#9D9DAE" font-size="9" text-anchor="end" dy="-1"></text>`;
+  s += `<text x="${padL - 8}" y="${padT + 2}" fill="#a2a4ae" font-size="9" text-anchor="end" dy="-1"></text>`;
   [...['60s 45s 30s 15s','60m 45m 30m 15m','24h 18h 12h 6h'][range].split(' ').map((v,i)=>['−'+v,15*i]),['現在',59]].forEach(([l,i]) =>
-    s += `<text x="${x(i)}" y="${h - 3}" fill="#9D9DAE" font-size="10" text-anchor="${i===59?'end':i===0?'start':'middle'}">${l}</text>`);
+    s += `<text x="${x(i)}" y="${h - 3}" fill="#a2a4ae" font-size="10" text-anchor="${i===59?'end':i===0?'start':'middle'}">${l}</text>`);
   s += `<path d="${line(down)} L${x(N-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#gD)"/>`;
-  s += `<path d="${line(down)}" fill="none" stroke="#FF6337" stroke-width="2.4"/>`;
-  s += `<path d="${line(up)}" fill="none" stroke="#FFC58D" stroke-width="1.4"/>`;
-  s += `<circle cx="${x(N-1)}" cy="${y(down[N-1])}" r="3" fill="#FF6337"/>`;
-  s += `<circle cx="${x(N-1)}" cy="${y(up[N-1])}" r="3" fill="#FFC58D"/>`;
-  s += `<text x="${padL + 4}" y="${padT + 10}" fill="#9D9DAE" font-size="10">Mbps</text>`;
+  s += `<path d="${line(down)}" fill="none" stroke="#ff3958" stroke-width="2.4"/>`;
+  s += `<path d="${line(up)}" fill="none" stroke="#b39adc" stroke-width="1.4"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(down[N-1])}" r="3" fill="#ff3958"/>`;
+  s += `<circle cx="${x(N-1)}" cy="${y(up[N-1])}" r="3" fill="#b39adc"/>`;
+  s += `<text x="${padL + 4}" y="${padT + 10}" fill="#a2a4ae" font-size="10">Mbps</text>`;
   chart.innerHTML = s;
 }
 const clients = [
